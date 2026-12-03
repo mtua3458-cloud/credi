@@ -6,6 +6,7 @@
   <title>CrediGestión — Panel Principal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 </head>
 <body class="bg-stone-100 text-zinc-800 min-h-screen flex flex-col">
 
@@ -54,9 +55,14 @@
         📊 Estadísticas
       </button>
 
+      <button data-seccion="datos-cliente" type="button"
+        class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-zinc-700 hover:bg-stone-100">
+        📁 Datos de Cliente
+      </button>
+
       <a href="cliente.html"
         class="block w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-zinc-700 hover:bg-stone-100">
-        ➕ Agregar Cliente
+        ➕ Gestión de Clientes
       </a>
 
       <button data-seccion="calculadora" type="button"
@@ -134,7 +140,43 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 2: CALCULADORA BOLÍVARES <-> DÓLARES CON ALCAMBIO -->
+    <!-- SECCIÓN 2: DATOS DE CLIENTE (HISTORIAL POR MES, DESCARGA EN PDF Y ENVÍO) -->
+    <section id="sec-datos-cliente" class="hidden space-y-6">
+      <div class="bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-zinc-900">Datos de Cliente — Pagos y Deudas por Mes</h2>
+            <p class="text-xs text-zinc-500">Busca un cliente para consultar lo pagado mes a mes, descargar su estado de cuenta en PDF o copiar el cobro.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnDescargarPdf" type="button" disabled
+              class="px-3.5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 disabled:opacity-40 text-white text-xs font-bold">
+              📄 Descargar PDF
+            </button>
+            <button id="btnCopiarCobro" type="button" disabled
+              class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 disabled:opacity-40 border border-amber-300 text-amber-900 text-xs font-bold">
+              📋 Copiar Cobro
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400">🔍</span>
+            <input id="buscarDatosCliente" type="text" placeholder="Buscar por nombre o cédula..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+          <select id="selectDatosCliente"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-sm font-semibold text-zinc-900">
+            <option value="">— Selecciona un cliente —</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="detalleDatosCliente" class="hidden bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs space-y-6"></div>
+    </section>
+
+    <!-- SECCIÓN 3: CALCULADORA BOLÍVARES <-> DÓLARES CON ALCAMBIO -->
     <section id="sec-calculadora" class="hidden space-y-6">
       <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-xs max-w-2xl">
         <h2 class="text-lg font-bold text-zinc-900 mb-1">Calculadora Bolívares ↔ Dólares</h2>
@@ -171,16 +213,16 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 3: AJUSTES, PORCENTAJE PERSONALIZADO, USUARIOS Y SUPABASE -->
+    <!-- SECCIÓN 4: AJUSTES, PORCENTAJE PERSONALIZADO, RESPALDO, USUARIOS Y SUPABASE -->
     <section id="sec-ajustes" class="hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-xs space-y-5">
-          <h2 class="text-lg font-bold text-zinc-900">Porcentaje Personalizado, Usuarios y Seguridad</h2>
+          <h2 class="text-lg font-bold text-zinc-900">Porcentaje Personalizado, Respaldo y Usuarios</h2>
 
           <div class="space-y-2">
             <label class="block text-xs font-bold uppercase text-zinc-500">Porcentaje de Préstamo Personalizado Base (%)</label>
             <p class="text-xs text-zinc-500">
-              Define el porcentaje por defecto para nuevos préstamos y/o aplícalo también a todos los clientes existentes.
+              Define el porcentaje por defecto para nuevos préstamos o aplícalo a todos los clientes registrados.
             </p>
             <div class="flex flex-wrap gap-2">
               <input id="inputInteresMensual" type="number" step="0.1" min="0" max="100"
@@ -193,6 +235,20 @@
                 class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold">
                 Aplicar a todos los clientes
               </button>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-stone-100 space-y-2">
+            <div class="text-xs font-bold uppercase text-zinc-500">Respaldo de Seguridad (Exportar / Restaurar)</div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnExportarJson" type="button"
+                class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold">
+                💾 Descargar Respaldo (.json)
+              </button>
+              <label class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-300 text-zinc-800 text-xs font-bold cursor-pointer">
+                📂 Restaurar Respaldo
+                <input id="inputImportarJson" type="file" accept=".json" class="hidden" />
+              </label>
             </div>
           </div>
 
@@ -299,6 +355,7 @@
         });
         btn.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200/70');
         btn.classList.remove('text-zinc-700');
+        if (sec === 'datos-cliente') poblarSelectClientes();
         toggleMenu(false);
       });
     });
@@ -332,24 +389,46 @@
 
     function calcularResumenCliente(cliente) {
       const tasa = getTasa();
+      const pct = getInteresClientePct(cliente);
       const capitalUsd = parseFloat(cliente.montoUsd) || ((parseFloat(cliente.montoBs) || 0) / tasa);
-      const meses = calcularMesesTranscurridos(cliente.fechaPrestamo);
-      const factor = getInteresClientePct(cliente) / 100;
+      const mesesTranscurridos = calcularMesesTranscurridos(cliente.fechaPrestamo);
+      const factor = pct / 100;
 
-      const interesAcumuladoUsd = capitalUsd * factor * meses;
-      const abonoCapitalUsd = (cliente.abonosCapital || []).reduce((acc, p) => acc + (parseFloat(p.montoUsd) || 0), 0);
-      const interesPagadoUsd = (cliente.pagosInteres || []).reduce((acc, p) => acc + (parseFloat(p.montoUsd) || 0), 0);
+      const interesMesUsd = capitalUsd * factor;
+      const interesAcumuladoUsd = interesMesUsd * mesesTranscurridos;
 
-      const capitalRestanteUsd = Math.max(0, capitalUsd - abonoCapitalUsd);
-      const interesPendienteUsd = Math.max(0, interesAcumuladoUsd - interesPagadoUsd);
-      const totalAbonadoUsd = abonoCapitalUsd + interesPagadoUsd;
+      const abonosCapital = cliente.abonosCapital || [];
+      const pagosInteres = cliente.pagosInteres || [];
+
+      const abonadoCapitalUsd = abonosCapital.reduce((acc, p) => acc + (parseFloat(p.montoUsd) || 0), 0);
+      const pagadoInteresUsd = pagosInteres.reduce((acc, p) => acc + (parseFloat(p.montoUsd) || 0), 0);
+      const mesesInteresCubiertos = pagosInteres.reduce((acc, p) => acc + (parseFloat(p.mesesCubiertos) || 1), 0);
+
+      const capitalRestanteUsd = Math.max(0, capitalUsd - abonadoCapitalUsd);
+      const interesPendienteUsd = Math.max(0, interesAcumuladoUsd - pagadoInteresUsd);
+      const totalAbonadoUsd = abonadoCapitalUsd + pagadoInteresUsd;
       const pendienteUsd = capitalRestanteUsd + interesPendienteUsd;
 
+      let estadoTexto = 'Al día';
+      if (pendienteUsd <= 0) estadoTexto = 'Pagado';
+      else if (mesesInteresCubiertos < mesesTranscurridos) estadoTexto = 'Con atraso';
+
       return {
+        pct,
+        mesesTranscurridos,
+        mesesInteresCubiertos,
         capitalUsd,
+        capitalRestanteUsd,
+        interesMesUsd,
+        interesAcumuladoUsd,
+        interesPendienteUsd,
+        abonadoCapitalUsd,
+        pagadoInteresUsd,
         totalAbonadoUsd,
         pendienteUsd,
+        estadoTexto,
         capitalBs: capitalUsd * tasa,
+        capitalRestanteBs: capitalRestanteUsd * tasa,
         totalAbonadoBs: totalAbonadoUsd * tasa,
         pendienteBs: pendienteUsd * tasa
       };
@@ -430,6 +509,230 @@
         </a>
       `).join('');
     }
+
+    // SECCIÓN DATOS DE CLIENTE + DESCARGA EN PDF
+    let clienteActualDatosId = null;
+
+    function poblarSelectClientes() {
+      const q = document.getElementById('buscarDatosCliente').value.trim().toLowerCase();
+      const clientes = JSON.parse(localStorage.getItem(KEYS.CLIENTES) || '[]').filter(c => {
+        if (!q) return true;
+        return (c.nombre || '').toLowerCase().includes(q) || (c.cedula || '').toLowerCase().includes(q);
+      });
+
+      const select = document.getElementById('selectDatosCliente');
+      select.innerHTML = '<option value="">— Selecciona un cliente —</option>' + clientes.map(c =>
+        `<option value="${c.id}" ${c.id === clienteActualDatosId ? 'selected' : ''}>${c.nombre} (${c.cedula || 'S/C'})</option>`
+      ).join('');
+    }
+
+    function construirFilasMesesCliente(c, res) {
+      const tasa = getTasa();
+      const totalMeses = Math.max(1, res.mesesTranscurridos, Math.ceil(res.mesesInteresCubiertos));
+      const filas = [];
+
+      for (let m = 1; m <= totalMeses; m++) {
+        const pagosMesInt = (c.pagosInteres || []).filter(p => Number(p.mes) === m);
+        const pagadoIntMesUsd = pagosMesInt.reduce((s, p) => s + (parseFloat(p.montoUsd) || 0), 0);
+        const cubiertoAdelanto = pagadoIntMesUsd === 0 && m <= res.mesesInteresCubiertos;
+
+        const abonosMesCap = (c.abonosCapital || []).filter(p => Number(p.mes) === m);
+        const pagadoCapMesUsd = abonosMesCap.reduce((s, p) => s + (parseFloat(p.montoUsd) || 0), 0);
+
+        const estadoInt = pagadoIntMesUsd > 0 ? 'Pagado' : (cubiertoAdelanto ? 'Cubierto por adelanto' : 'Pendiente');
+        filas.push({
+          mes: m,
+          interesPagadoUsd: cubiertoAdelanto && pagadoIntMesUsd === 0 ? res.interesMesUsd : pagadoIntMesUsd,
+          estadoInt,
+          capitalAbonadoUsd: pagadoCapMesUsd,
+          capitalAbonadoBs: pagadoCapMesUsd * tasa
+        });
+      }
+      return filas;
+    }
+
+    function descargarPdfCliente(c) {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('No se pudo cargar el generador de PDF. Verifica tu conexión a internet.');
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+
+      const res = calcularResumenCliente(c);
+      const tasa = getTasa();
+      const filas = construirFilasMesesCliente(c, res);
+      const fechaHoy = new Date().toISOString().slice(0, 10);
+
+      let y = 50;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(16);
+      doc.text('CREDIGESTIÓN — ESTADO DE CUENTA POR MES', 40, y);
+
+      y += 20;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.text(`Fecha de emisión: ${fechaHoy}   |   Tasa de referencia: ${fmtBs(tasa)} / $   |   Porcentaje: ${res.pct}%`, 40, y);
+
+      y += 22;
+      doc.setFont('helvetica', 'bold');
+      doc.text(`Cliente: ${c.nombre || 'N/A'}   |   Cédula: ${c.cedula || 'N/A'}   |   Fecha préstamo: ${c.fechaPrestamo || 'N/A'}`, 40, y);
+
+      y += 18;
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Estado: ${res.estadoTexto}`, 40, y);
+
+      y += 22;
+      doc.text(`Capital Inicial: ${fmtUsd(res.capitalUsd)} (${fmtBs(res.capitalBs)})   |   Capital Restante: ${fmtUsd(res.capitalRestanteUsd)} (${fmtBs(res.capitalRestanteBs)})`, 40, y);
+
+      y += 16;
+      doc.text(`Total Abonado: ${fmtUsd(res.totalAbonadoUsd)} (${fmtBs(res.totalAbonadoBs)})   |   Saldo Pendiente: ${fmtUsd(res.pendienteUsd)} (${fmtBs(res.pendienteBs)})`, 40, y);
+
+      y += 28;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.text('DETALLE MENSUAL (PAGOS / DÉBITOS)', 40, y);
+
+      y += 18;
+      doc.setFontSize(9.5);
+      doc.text('Mes', 40, y);
+      doc.text('Interés Pagado', 105, y);
+      doc.text('Estado Interés', 250, y);
+      doc.text('Abono Préstamo ($)', 380, y);
+      doc.text('Abono Préstamo (Bs.)', 485, y);
+
+      y += 8;
+      doc.line(40, y, 572, y);
+      y += 16;
+
+      doc.setFont('helvetica', 'normal');
+      filas.forEach(f => {
+        if (y > 720) {
+          doc.addPage();
+          y = 50;
+        }
+        doc.text(`Mes ${f.mes}`, 40, y);
+        doc.text(fmtUsd(f.interesPagadoUsd), 105, y);
+        doc.text(f.estadoInt, 250, y);
+        doc.text(fmtUsd(f.capitalAbonadoUsd), 380, y);
+        doc.text(fmtBs(f.capitalAbonadoBs), 485, y);
+        y += 18;
+      });
+
+      const slug = (c.nombre || 'cliente').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+      doc.save(`estado_cuenta_${slug}.pdf`);
+    }
+
+    function renderDatosCliente() {
+      const cont = document.getElementById('detalleDatosCliente');
+      const btnPdf = document.getElementById('btnDescargarPdf');
+      const btnCobro = document.getElementById('btnCopiarCobro');
+
+      const clientes = JSON.parse(localStorage.getItem(KEYS.CLIENTES) || '[]');
+      const c = clientes.find(item => item.id === clienteActualDatosId);
+
+      if (!c) {
+        cont.classList.add('hidden');
+        btnPdf.disabled = true;
+        btnCobro.disabled = true;
+        return;
+      }
+
+      btnPdf.disabled = false;
+      btnCobro.disabled = false;
+      cont.classList.remove('hidden');
+
+      const res = calcularResumenCliente(c);
+      const tasa = getTasa();
+      const filas = construirFilasMesesCliente(c, res);
+
+      const filasHtml = filas.map(f => `
+        <tr class="border-t border-stone-100 text-sm">
+          <td class="py-2.5 px-3 font-semibold text-zinc-900">Mes ${f.mes}</td>
+          <td class="py-2.5 px-3 font-semibold text-amber-900">${fmtUsd(f.interesPagadoUsd)} <span class="text-xs text-zinc-500">(${fmtBs(f.interesPagadoUsd * tasa)})</span></td>
+          <td class="py-2.5 px-3">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${f.estadoInt === 'Pendiente' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800'}">
+              ${f.estadoInt}
+            </span>
+          </td>
+          <td class="py-2.5 px-3 font-semibold text-emerald-800">${fmtUsd(f.capitalAbonadoUsd)} <span class="text-xs text-zinc-500">(${fmtBs(f.capitalAbonadoBs)})</span></td>
+        </tr>
+      `).join('');
+
+      cont.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-4">
+          <div>
+            <h3 class="text-xl font-bold text-zinc-900">${c.nombre}</h3>
+            <p class="text-xs text-zinc-500">Cédula: <strong>${c.cedula || 'N/A'}</strong> • Inicio: <strong>${c.fechaPrestamo || '-'}</strong> • Interés: <strong>${res.pct}%</strong></p>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold ${res.estadoTexto === 'Pagado' ? 'bg-emerald-100 text-emerald-800' : res.estadoTexto === 'Con atraso' ? 'bg-rose-100 text-rose-800' : 'bg-stone-100 text-zinc-800'}">
+            ${res.estadoTexto}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/70">
+            <div class="text-xs text-zinc-500">Capital Restante</div>
+            <div class="text-base font-bold text-zinc-900 mt-0.5">${fmtUsd(res.capitalRestanteUsd)}</div>
+            <div class="text-xs text-zinc-500">${fmtBs(res.capitalRestanteBs)}</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80">
+            <div class="text-xs text-amber-800">Interés Pagado</div>
+            <div class="text-base font-bold text-amber-800 mt-0.5">${fmtUsd(res.pagadoInteresUsd)}</div>
+            <div class="text-xs text-amber-700">${fmtBs(res.pagadoInteresUsd * tasa)}</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
+            <div class="text-xs text-emerald-800">Abonado a Préstamo</div>
+            <div class="text-base font-bold text-emerald-700 mt-0.5">${fmtUsd(res.abonadoCapitalUsd)}</div>
+            <div class="text-xs text-emerald-700">${fmtBs(res.abonadoCapitalUsd * tasa)}</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200/80">
+            <div class="text-xs text-rose-700">Saldo Pendiente</div>
+            <div class="text-base font-bold text-rose-700 mt-0.5">${fmtUsd(res.pendienteUsd)}</div>
+            <div class="text-xs text-rose-700">${fmtBs(res.pendienteBs)}</div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-stone-200 rounded-xl">
+          <table class="w-full text-left bg-white">
+            <thead>
+              <tr class="text-xs uppercase text-zinc-500 bg-stone-50 border-b border-stone-200">
+                <th class="py-2.5 px-3">Mes</th>
+                <th class="py-2.5 px-3">Interés Pagado</th>
+                <th class="py-2.5 px-3">Estado Interés</th>
+                <th class="py-2.5 px-3">Pago de Préstamo (Capital)</th>
+              </tr>
+            </thead>
+            <tbody>${filasHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    document.getElementById('buscarDatosCliente').addEventListener('input', poblarSelectClientes);
+    document.getElementById('selectDatosCliente').addEventListener('change', (e) => {
+      clienteActualDatosId = e.target.value || null;
+      renderDatosCliente();
+    });
+
+    document.getElementById('btnDescargarPdf').addEventListener('click', () => {
+      const c = JSON.parse(localStorage.getItem(KEYS.CLIENTES) || '[]').find(item => item.id === clienteActualDatosId);
+      if (!c) return;
+      descargarPdfCliente(c);
+    });
+
+    document.getElementById('btnCopiarCobro').addEventListener('click', async () => {
+      const c = JSON.parse(localStorage.getItem(KEYS.CLIENTES) || '[]').find(item => item.id === clienteActualDatosId);
+      if (!c) return;
+      const res = calcularResumenCliente(c);
+      const mensaje = `Hola ${c.nombre}, te comparto el resumen de tu cuenta:\n• Capital restante: ${fmtUsd(res.capitalRestanteUsd)} (${fmtBs(res.capitalRestanteBs)})\n• Saldo pendiente total: ${fmtUsd(res.pendienteUsd)} (${fmtBs(res.pendienteBs)})\n• Tasa de referencia: ${fmtBs(getTasa())} / $`;
+      try {
+        await navigator.clipboard.writeText(mensaje);
+        alert('Resumen de cobro copiado al portapapeles.');
+      } catch {
+        alert(mensaje);
+      }
+    });
 
     document.getElementById('btnNotificaciones').addEventListener('click', async () => {
       if (!('Notification' in window)) {
@@ -528,6 +831,49 @@
       alert(`Se aplicó ${pct}% a todos los clientes registrados.`);
     });
 
+    function descargarBlob(contenido, nombreArchivo, tipoMime) {
+      const blob = new Blob([contenido], { type: tipoMime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nombreArchivo;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('btnExportarJson').addEventListener('click', () => {
+      const respaldo = {
+        exportadoEn: new Date().toISOString(),
+        clientes: JSON.parse(localStorage.getItem(KEYS.CLIENTES) || '[]'),
+        tasa: getTasa(),
+        interes: getInteresBasePct()
+      };
+      descargarBlob(JSON.stringify(respaldo, null, 2), `respaldo_credigestion_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+    });
+
+    document.getElementById('inputImportarJson').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.clientes)) {
+            localStorage.setItem(KEYS.CLIENTES, JSON.stringify(data.clientes));
+          }
+          if (data.tasa) localStorage.setItem(KEYS.TASA, String(data.tasa));
+          if (data.interes !== undefined) localStorage.setItem(KEYS.INTERES, String(data.interes));
+          actualizarConfigUI();
+          poblarSelectClientes();
+          renderTodo();
+          alert('Respaldo restaurado correctamente.');
+        } catch {
+          alert('El archivo seleccionado no es un respaldo válido.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
     document.getElementById('inputCodigoMaestro').value = localStorage.getItem(KEYS.CODIGO_MAESTRO) || 'ADMIN2026';
     document.getElementById('btnGuardarCodigoMaestro').addEventListener('click', () => {
       const val = document.getElementById('inputCodigoMaestro').value.trim();
@@ -609,6 +955,8 @@
 
       renderGrafico(totalPrestadoUsd, totalRecuperadoUsd, totalPendienteUsd);
       renderAlertas(clientes);
+      poblarSelectClientes();
+      renderDatosCliente();
     }
 
     actualizarConfigUI();
