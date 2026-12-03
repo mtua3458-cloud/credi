@@ -7,27 +7,27 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-gradient-to-br from-black via-slate-950 to-blue-950 text-slate-100 min-h-screen flex flex-col">
 
   <!-- Barra Superior -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+  <header class="bg-black/85 backdrop-blur border-b border-blue-950 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <button id="btnToggleMenu" type="button" aria-label="Menú"
-          class="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold">
+          class="p-2 rounded-xl bg-slate-950 border border-blue-900/60 hover:bg-blue-950/70 text-blue-300 font-bold">
           ☰
         </button>
-        <span class="text-xl font-bold text-slate-900">CrediGestión</span>
+        <span class="text-xl font-bold text-white">CrediGestión</span>
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3">
         <button id="btnNotificaciones" type="button"
-          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100">
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-950/90 text-blue-200 border border-blue-800/60 hover:bg-blue-900/70">
           🔔 Alertas
         </button>
-        <span id="badgeUsuario" class="hidden sm:inline-block text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700"></span>
+        <span id="badgeUsuario" class="hidden sm:inline-block text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-900 text-slate-300 border border-blue-950"></span>
         <button id="btnSalir" type="button"
-          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-950/80 text-rose-200 border border-rose-800/60 hover:bg-rose-900/70">
           Salir
         </button>
       </div>
@@ -35,44 +35,44 @@
   </header>
 
   <!-- Overlay para cerrar el panel al tocar fuera en cualquier tamaño de pantalla -->
-  <div id="overlayMenu" class="fixed inset-0 bg-slate-900/40 z-30 hidden"></div>
+  <div id="overlayMenu" class="fixed inset-0 bg-black/70 z-30 hidden"></div>
 
   <!-- Menú Lateral Desplegable (oculto por defecto hasta tocar ☰) -->
   <aside id="sidebar"
-    class="fixed inset-y-0 left-0 z-40 w-72 bg-white border-r border-slate-200 transform -translate-x-full transition-transform duration-200 flex flex-col justify-between p-4 shadow-xl">
+    class="fixed inset-y-0 left-0 z-40 w-72 bg-slate-950 border-r border-blue-900/60 transform -translate-x-full transition-transform duration-200 flex flex-col justify-between p-4 shadow-2xl">
     <div class="space-y-2">
-      <div class="flex items-center justify-between px-2 pb-2 border-b border-slate-100">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Navegación</span>
+      <div class="flex items-center justify-between px-2 pb-2 border-b border-blue-950">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-blue-400/80">Navegación</span>
         <button id="btnCerrarSidebar" type="button" aria-label="Cerrar menú"
-          class="text-xs font-bold text-slate-500 hover:text-slate-800 px-2 py-1 rounded-lg hover:bg-slate-100">
+          class="text-xs font-bold text-slate-400 hover:text-white px-2 py-1 rounded-lg hover:bg-blue-950/60">
           ✕
         </button>
       </div>
 
       <button data-seccion="estadisticas" type="button"
-        class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-50 text-emerald-800">
+        class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-blue-950 text-blue-200 border border-blue-800/50">
         📊 Estadísticas
       </button>
 
       <a href="cliente.html"
-        class="block w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
+        class="block w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-blue-950/60 hover:text-white">
         ➕ Agregar Cliente
       </a>
 
       <button data-seccion="calculadora" type="button"
-        class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
+        class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-blue-950/60 hover:text-white">
         💱 Calculadora Bs. / $
       </button>
 
       <button data-seccion="ajustes" type="button"
-        class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
+        class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-blue-950/60 hover:text-white">
         ⚙️ Ajustes y Usuarios
       </button>
     </div>
 
-    <div class="pt-4 border-t border-slate-100 text-xs text-slate-500 space-y-1">
-      <div>Interés mensual: <strong class="text-slate-700">7% acumulable</strong></div>
-      <div>Tasa activa: <strong id="tasaSidebar" class="text-emerald-700">Bs. 0,00 / $</strong></div>
+    <div class="pt-4 border-t border-blue-950 text-xs text-slate-400 space-y-1">
+      <div>Interés mensual: <strong class="text-slate-200">7% acumulable</strong></div>
+      <div>Tasa activa: <strong id="tasaSidebar" class="text-blue-400">Bs. 0,00 / $</strong></div>
     </div>
   </aside>
 
@@ -82,56 +82,56 @@
     <!-- SECCIÓN 1: ESTADÍSTICAS -->
     <section id="sec-estadisticas" class="space-y-6">
       <!-- Buscador Rápido -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+      <div class="bg-slate-950/85 rounded-2xl border border-blue-950 p-4 shadow-lg">
         <div class="relative">
-          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-blue-400">🔍</span>
           <input id="buscadorRapido" type="text"
             placeholder="Buscar cliente por nombre, cédula, fecha o monto..."
-            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" />
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-black/75 border border-blue-900/60 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
         </div>
-        <div id="resultadosBuscador" class="mt-2 divide-y divide-slate-100 hidden"></div>
+        <div id="resultadosBuscador" class="mt-2 divide-y divide-blue-950/70 hidden"></div>
       </div>
 
       <!-- Tarjetas de Resumen -->
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="text-xs font-semibold text-slate-500">Capital Prestado</div>
-          <div id="kpiPrestadoBs" class="text-xl font-bold text-slate-900 mt-1">Bs. 0,00</div>
-          <div id="kpiPrestadoUsd" class="text-xs text-slate-500 mt-0.5">$0.00</div>
+        <div class="bg-slate-950/85 p-4 rounded-2xl border border-blue-950 shadow-lg">
+          <div class="text-xs font-semibold text-blue-300/75">Capital Prestado</div>
+          <div id="kpiPrestadoBs" class="text-xl font-bold text-white mt-1">Bs. 0,00</div>
+          <div id="kpiPrestadoUsd" class="text-xs text-slate-400 mt-0.5">$0.00</div>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="text-xs font-semibold text-slate-500">Total Recuperado</div>
-          <div id="kpiRecuperadoBs" class="text-xl font-bold text-emerald-700 mt-1">Bs. 0,00</div>
-          <div id="kpiRecuperadoUsd" class="text-xs text-slate-500 mt-0.5">$0.00</div>
+        <div class="bg-slate-950/85 p-4 rounded-2xl border border-blue-950 shadow-lg">
+          <div class="text-xs font-semibold text-blue-300/75">Total Recuperado</div>
+          <div id="kpiRecuperadoBs" class="text-xl font-bold text-sky-400 mt-1">Bs. 0,00</div>
+          <div id="kpiRecuperadoUsd" class="text-xs text-slate-400 mt-0.5">$0.00</div>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="text-xs font-semibold text-slate-500">Deuda + 7% Mensual</div>
-          <div id="kpiPendienteBs" class="text-xl font-bold text-amber-700 mt-1">Bs. 0,00</div>
-          <div id="kpiPendienteUsd" class="text-xs text-slate-500 mt-0.5">$0.00</div>
+        <div class="bg-slate-950/85 p-4 rounded-2xl border border-blue-950 shadow-lg">
+          <div class="text-xs font-semibold text-blue-300/75">Deuda + 7% Mensual</div>
+          <div id="kpiPendienteBs" class="text-xl font-bold text-amber-400 mt-1">Bs. 0,00</div>
+          <div id="kpiPendienteUsd" class="text-xs text-slate-400 mt-0.5">$0.00</div>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="text-xs font-semibold text-slate-500">Clientes Activos</div>
-          <div id="kpiClientes" class="text-xl font-bold text-slate-900 mt-1">0</div>
-          <div id="kpiVencimientos" class="text-xs text-rose-600 font-medium mt-0.5">0 vencen hoy o mañana</div>
+        <div class="bg-slate-950/85 p-4 rounded-2xl border border-blue-950 shadow-lg">
+          <div class="text-xs font-semibold text-blue-300/75">Clientes Activos</div>
+          <div id="kpiClientes" class="text-xl font-bold text-white mt-1">0</div>
+          <div id="kpiVencimientos" class="text-xs text-rose-400 font-medium mt-0.5">0 vencen hoy o mañana</div>
         </div>
       </div>
 
       <!-- Gráfico Circular + Alertas de Vencimiento -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <h2 class="text-base font-bold text-slate-800 mb-4">Distribución de Cartera</h2>
+        <div class="bg-slate-950/85 p-5 rounded-2xl border border-blue-950 shadow-lg">
+          <h2 class="text-base font-bold text-white mb-4">Distribución de Cartera</h2>
           <div class="h-64 flex items-center justify-center">
             <canvas id="graficoCartera"></canvas>
           </div>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+        <div class="bg-slate-950/85 p-5 rounded-2xl border border-blue-950 shadow-lg flex flex-col">
           <div class="flex items-center justify-between mb-3">
-            <h2 class="text-base font-bold text-slate-800">Alertas de Vencimiento</h2>
-            <span class="text-xs text-slate-500">Aviso 1 día antes y mismo día</span>
+            <h2 class="text-base font-bold text-white">Alertas de Vencimiento</h2>
+            <span class="text-xs text-slate-400">Aviso 1 día antes y mismo día</span>
           </div>
           <div id="listaAlertas" class="space-y-2.5 overflow-y-auto max-h-64 pr-1">
-            <p class="text-sm text-slate-400">Sin vencimientos próximos.</p>
+            <p class="text-sm text-slate-500">Sin vencimientos próximos.</p>
           </div>
         </div>
       </div>
@@ -139,19 +139,19 @@
 
     <!-- SECCIÓN 2: CALCULADORA BOLÍVARES <-> DÓLARES -->
     <section id="sec-calculadora" class="hidden space-y-6">
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm max-w-2xl">
-        <h2 class="text-lg font-bold text-slate-900 mb-1">Calculadora Bolívares ↔ Dólares</h2>
-        <p class="text-xs text-slate-500 mb-4">
+      <div class="bg-slate-950/85 p-6 rounded-2xl border border-blue-950 shadow-lg max-w-2xl">
+        <h2 class="text-lg font-bold text-white mb-1">Calculadora Bolívares ↔ Dólares</h2>
+        <p class="text-xs text-slate-400 mb-4">
           Ingresa la tasa del día (puedes consultarla en el BCV y escribirla aquí; la conexión directa desde el navegador es bloqueada por el sitio oficial).
         </p>
 
         <div class="mb-4">
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Tasa del Día (Bs. por $1)</label>
+          <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Tasa del Día (Bs. por $1)</label>
           <div class="flex flex-wrap items-center gap-2">
             <input id="inputTasaDia" type="number" step="0.01" min="0.01"
-              class="w-48 px-3.5 py-2 rounded-xl border border-slate-300 font-semibold" />
+              class="w-48 px-3.5 py-2 rounded-xl bg-black/75 border border-blue-900/60 text-white font-semibold" />
             <a href="https://www.bcv.org.ve/" target="_blank" rel="noopener noreferrer"
-              class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">
+              class="px-3.5 py-2 rounded-xl bg-blue-950 hover:bg-blue-900 border border-blue-800/60 text-xs font-semibold text-blue-200">
               Abrir BCV ↗
             </a>
           </div>
@@ -159,14 +159,14 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Bolívares (Bs.)</label>
+            <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Bolívares (Bs.)</label>
             <input id="calcBs" type="number" step="0.01" placeholder="0.00"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-lg font-semibold" />
+              class="w-full px-3.5 py-2.5 rounded-xl bg-black/75 border border-blue-900/60 text-white placeholder-slate-600 text-lg font-semibold" />
           </div>
           <div>
-            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Dólares ($)</label>
+            <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Dólares ($)</label>
             <input id="calcUsd" type="number" step="0.01" placeholder="0.00"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-lg font-semibold" />
+              class="w-full px-3.5 py-2.5 rounded-xl bg-black/75 border border-blue-900/60 text-white placeholder-slate-600 text-lg font-semibold" />
           </div>
         </div>
       </div>
@@ -176,62 +176,62 @@
     <section id="sec-ajustes" class="hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Crear Usuario Interno y Código Maestro -->
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
-          <h2 class="text-lg font-bold text-slate-900">Usuarios y Seguridad</h2>
+        <div class="bg-slate-950/85 p-6 rounded-2xl border border-blue-950 shadow-lg space-y-5">
+          <h2 class="text-lg font-bold text-white">Usuarios y Seguridad</h2>
 
           <form id="formNuevoUsuarioInterno" class="space-y-3">
-            <div class="text-xs font-bold uppercase text-slate-500">Crear Nuevo Usuario</div>
+            <div class="text-xs font-bold uppercase text-blue-300/80">Crear Nuevo Usuario</div>
             <input id="nuevoUserNombre" type="text" required placeholder="Usuario"
-              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              class="w-full px-3.5 py-2 rounded-xl bg-black/75 border border-blue-900/60 text-white placeholder-slate-500 text-sm" />
             <input id="nuevoUserClave" type="password" required placeholder="Contraseña"
-              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              class="w-full px-3.5 py-2 rounded-xl bg-black/75 border border-blue-900/60 text-white placeholder-slate-500 text-sm" />
             <input id="nuevoUserPalabra" type="text" required placeholder="Palabra clave de recuperación"
-              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              class="w-full px-3.5 py-2 rounded-xl bg-black/75 border border-blue-900/60 text-white placeholder-slate-500 text-sm" />
             <button type="submit"
-              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">
+              class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold">
               Agregar Usuario
             </button>
           </form>
 
-          <div class="pt-4 border-t border-slate-100 space-y-2">
-            <label class="block text-xs font-bold uppercase text-slate-500">Código Maestro para Registro Externo</label>
+          <div class="pt-4 border-t border-blue-950 space-y-2">
+            <label class="block text-xs font-bold uppercase text-blue-300/80">Código Maestro para Registro Externo</label>
             <div class="flex gap-2">
               <input id="inputCodigoMaestro" type="text"
-                class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+                class="flex-1 px-3.5 py-2 rounded-xl bg-black/75 border border-blue-900/60 text-white text-sm" />
               <button id="btnGuardarCodigoMaestro" type="button"
-                class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold">
+                class="px-4 py-2 rounded-xl bg-blue-950 hover:bg-blue-900 border border-blue-800/60 text-white text-sm font-semibold">
                 Guardar
               </button>
             </div>
           </div>
 
-          <div class="pt-4 border-t border-slate-100">
-            <div class="text-xs font-bold uppercase text-slate-500 mb-2">Usuarios Registrados</div>
+          <div class="pt-4 border-t border-blue-950">
+            <div class="text-xs font-bold uppercase text-blue-300/80 mb-2">Usuarios Registrados</div>
             <ul id="listaUsuarios" class="space-y-1.5 text-sm"></ul>
           </div>
         </div>
 
         <!-- Configuración Supabase -->
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-          <h2 class="text-lg font-bold text-slate-900">Conexión con Supabase</h2>
-          <p class="text-xs text-slate-500">
+        <div class="bg-slate-950/85 p-6 rounded-2xl border border-blue-950 shadow-lg space-y-4">
+          <h2 class="text-lg font-bold text-white">Conexión con Supabase</h2>
+          <p class="text-xs text-slate-400">
             Guarda aquí la URL y Anon Key de tu proyecto Supabase para sincronizar usuarios, tasa y clientes.
           </p>
           <div>
-            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Supabase URL</label>
+            <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Supabase URL</label>
             <input id="sbUrl" type="text" placeholder="https://tu-proyecto.supabase.co"
-              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              class="w-full px-3.5 py-2 rounded-xl bg-black/75 border border-blue-900/60 text-white placeholder-slate-500 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Supabase Anon Key</label>
+            <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Supabase Anon Key</label>
             <input id="sbKey" type="password" placeholder="eyJhbGciOi..."
-              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              class="w-full px-3.5 py-2 rounded-xl bg-black/75 border border-blue-900/60 text-white placeholder-slate-500 text-sm" />
           </div>
           <button id="btnGuardarSupabase" type="button"
-            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">
+            class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold">
             Guardar Configuración Supabase
           </button>
-          <div id="estadoSupabase" class="text-xs font-medium text-slate-500"></div>
+          <div id="estadoSupabase" class="text-xs font-medium text-slate-400"></div>
         </div>
       </div>
     </section>
@@ -279,11 +279,11 @@
         document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
         document.getElementById(`sec-${sec}`).classList.remove('hidden');
         document.querySelectorAll('.nav-btn').forEach(b => {
-          b.classList.remove('bg-emerald-50', 'text-emerald-800');
-          b.classList.add('text-slate-700');
+          b.classList.remove('bg-blue-950', 'text-blue-200', 'border', 'border-blue-800/50');
+          b.classList.add('text-slate-300');
         });
-        btn.classList.add('bg-emerald-50', 'text-emerald-800');
-        btn.classList.remove('text-slate-700');
+        btn.classList.add('bg-blue-950', 'text-blue-200', 'border', 'border-blue-800/50');
+        btn.classList.remove('text-slate-300');
         toggleMenu(false);
       });
     });
@@ -338,14 +338,20 @@
           labels: ['Capital Prestado', 'Recuperado', 'Pendiente (+7%/mes)'],
           datasets: [{
             data: [prestado, recuperado, pendiente],
-            backgroundColor: ['#0f172a', '#059669', '#d97706'],
-            borderWidth: 1
+            backgroundColor: ['#1d4ed8', '#38bdf8', '#f59e0b'],
+            borderColor: '#020617',
+            borderWidth: 2
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { position: 'bottom' } }
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: '#cbd5e1' }
+            }
+          }
         }
       });
     }
@@ -380,18 +386,18 @@
       document.getElementById('kpiVencimientos').textContent = `${alertas.length} vencen hoy o mañana`;
 
       if (alertas.length === 0) {
-        cont.innerHTML = '<p class="text-sm text-slate-400">No hay préstamos que venzan hoy o mañana.</p>';
+        cont.innerHTML = '<p class="text-sm text-slate-500">No hay préstamos que venzan hoy o mañana.</p>';
         return;
       }
 
       cont.innerHTML = alertas.map(a => `
         <a href="cliente.html?id=${encodeURIComponent(a.cliente.id)}"
-           class="block p-3 rounded-xl border ${a.urgente ? 'bg-rose-50 border-rose-200' : 'bg-amber-50 border-amber-200'} hover:opacity-90">
-          <div class="flex items-center justify-between text-sm font-bold ${a.urgente ? 'text-rose-800' : 'text-amber-900'}">
+           class="block p-3 rounded-xl border ${a.urgente ? 'bg-rose-950/70 border-rose-800/60' : 'bg-blue-950/70 border-blue-800/60'} hover:opacity-90">
+          <div class="flex items-center justify-between text-sm font-bold ${a.urgente ? 'text-rose-200' : 'text-blue-200'}">
             <span>${a.cliente.nombre}</span>
             <span>${a.texto}</span>
           </div>
-          <div class="text-xs text-slate-600 mt-0.5">Saldo pendiente: ${fmtBs(a.pendiente)}</div>
+          <div class="text-xs text-slate-300 mt-0.5">Saldo pendiente: ${fmtBs(a.pendiente)}</div>
         </a>
       `).join('');
     }
@@ -432,15 +438,15 @@
       resBuscador.innerHTML = filtrados.length
         ? filtrados.map(c => `
             <a href="cliente.html?id=${encodeURIComponent(c.id)}"
-               class="py-2 px-2 flex items-center justify-between text-sm hover:bg-slate-50 rounded-lg">
+               class="py-2 px-2 flex items-center justify-between text-sm hover:bg-blue-950/60 rounded-lg">
               <div>
-                <span class="font-semibold text-slate-900">${c.nombre}</span>
-                <span class="text-xs text-slate-500 ml-2">${c.cedula || ''}</span>
+                <span class="font-semibold text-white">${c.nombre}</span>
+                <span class="text-xs text-slate-400 ml-2">${c.cedula || ''}</span>
               </div>
-              <span class="text-xs font-semibold text-emerald-700">${fmtBs(c.montoBs)}</span>
+              <span class="text-xs font-semibold text-blue-300">${fmtBs(c.montoBs)}</span>
             </a>
           `).join('')
-        : '<div class="py-2 px-2 text-xs text-slate-400">Sin coincidencias.</div>';
+        : '<div class="py-2 px-2 text-xs text-slate-500">Sin coincidencias.</div>';
     });
 
     // Calculadora Bs <-> USD
@@ -469,9 +475,9 @@
       const lista = document.getElementById('listaUsuarios');
       const all = JSON.parse(localStorage.getItem(KEYS.USUARIOS) || '[]');
       lista.innerHTML = all.map(u => `
-        <li class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-100">
-          <span class="font-medium">${u.usuario}</span>
-          <span class="text-xs text-slate-500">${u.rol}</span>
+        <li class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-black/60 border border-blue-950">
+          <span class="font-medium text-white">${u.usuario}</span>
+          <span class="text-xs text-blue-300/80">${u.rol}</span>
         </li>
       `).join('');
     }
@@ -541,3 +547,4 @@
   </script>
 </body>
 </html>
+
