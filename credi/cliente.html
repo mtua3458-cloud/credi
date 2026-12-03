@@ -22,7 +22,7 @@
 
   <main class="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
 
-    <!-- 3 BOTONES PRINCIPALES (SIN OOJITO) -->
+    <!-- 3 BOTONES PRINCIPALES -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
       <button id="btnAccionAgregar" type="button"
         class="px-4 py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-xs">
@@ -38,11 +38,11 @@
       </button>
     </div>
 
-    <!-- FORMULARIO DESPLEGABLE PARA AGREGAR CLIENTE -->
+    <!-- FORMULARIO DESPLEGABLE PARA AGREGAR CLIENTE (SOLO SE MUESTRA AL TOCAR AGREGAR CLIENTE) -->
     <form id="formAgregarCliente" class="hidden bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-bold text-zinc-900">Nuevo Cliente y Préstamo</h2>
-        <button id="btnCerrarForm" type="button" class="text-xs text-zinc-500 hover:text-zinc-900 font-semibold">
+        <button id="btnCerrarForm" type="button" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs text-zinc-700 font-bold">
           Cerrar ✕
         </button>
       </div>
@@ -99,23 +99,29 @@
       </div>
     </form>
 
-    <!-- BUSCADOR CON LUPITA (OCULTO HASTA TOCAR "VER CLIENTE" O "BORRAR CLIENTE") -->
+    <!-- BUSCADOR CON LUPITA (SOLO APARECE AL TOCAR VER CLIENTE O BORRAR CLIENTE) -->
     <div id="panelBuscador" class="hidden bg-white p-4 rounded-2xl border border-stone-200 shadow-xs space-y-3">
-      <div class="relative">
-        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400">🔍</span>
-        <input id="inputBuscarCliente" type="text"
-          placeholder="Buscar cliente por nombre..."
-          class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 text-sm" />
+      <div class="flex items-center justify-between gap-2">
+        <div class="relative flex-1">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400">🔍</span>
+          <input id="inputBuscarCliente" type="text"
+            placeholder="Buscar cliente por nombre..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 text-sm" />
+        </div>
+        <button id="btnCerrarLista" type="button"
+          class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-bold text-zinc-700">
+          Ocultar ✕
+        </button>
       </div>
       <div id="modoBorrarBanner" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
-        Modo borrar activo: toca "Eliminar" en el cliente que desees borrar.
+        Modo eliminar activo: toca "Eliminar" en el cliente que deseas borrar.
       </div>
     </div>
 
-    <!-- LISTA DE CLIENTES (SOLO NOMBRES, OCULTA HASTA TOCAR "VER CLIENTE" O "BORRAR CLIENTE") -->
+    <!-- LISTA DE CLIENTES (SOLO NOMBRES) -->
     <div id="contenedorLista" class="hidden bg-white rounded-2xl border border-stone-200 shadow-xs divide-y divide-stone-100"></div>
 
-    <!-- FICHA Y TABLAS DEL CLIENTE (SOLO APARECEN AL TOCAR UN CLIENTE) -->
+    <!-- FICHA Y TABLAS DEL CLIENTE (CON BOTÓN CERRAR PARA QUE NO QUEDE ABIERTA) -->
     <section id="fichaCliente" class="hidden bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs space-y-6"></section>
   </main>
 
@@ -163,7 +169,6 @@
     const fmtBs = (n) => `Bs. ${Number(n || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     const fmtUsd = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-    // Mes calendario cumplido desde la fecha del préstamo
     function calcularMeses(fechaStr) {
       if (!fechaStr) return 0;
       const inicio = new Date(fechaStr + 'T00:00:00');
@@ -226,31 +231,59 @@
     });
 
     const formAgregar = document.getElementById('formAgregarCliente');
+    const panelBuscador = document.getElementById('panelBuscador');
+    const contenedorLista = document.getElementById('contenedorLista');
+
+    function ocultarListaYBuscador() {
+      mostrarLista = false;
+      modoBorrar = false;
+      panelBuscador.classList.add('hidden');
+      contenedorLista.classList.add('hidden');
+      document.getElementById('modoBorrarBanner').classList.add('hidden');
+    }
+
+    function cerrarFichaCliente() {
+      clienteSeleccionadoId = null;
+      const ficha = document.getElementById('fichaCliente');
+      ficha.classList.add('hidden');
+      ficha.innerHTML = '';
+    }
+
+    // Al tocar "Agregar Cliente": solo muestra la ficha/formulario de agregar cliente
     document.getElementById('btnAccionAgregar').addEventListener('click', () => {
       document.getElementById('cliPorcentaje').value = getInteresBasePct();
       formAgregar.classList.toggle('hidden');
+      ocultarListaYBuscador();
+      cerrarFichaCliente();
     });
+
     document.getElementById('btnCerrarForm').addEventListener('click', () => {
       formAgregar.classList.add('hidden');
     });
 
-    // Al tocar "Ver Cliente": muestra buscador y lista con puro los nombres
+    // Al tocar "Ver Cliente": muestra buscador y lista de clientes
     document.getElementById('btnAccionVer').addEventListener('click', () => {
+      formAgregar.classList.add('hidden');
       modoBorrar = false;
       mostrarLista = true;
       document.getElementById('modoBorrarBanner').classList.add('hidden');
-      document.getElementById('panelBuscador').classList.remove('hidden');
+      panelBuscador.classList.remove('hidden');
       document.getElementById('inputBuscarCliente').focus();
       renderLista();
     });
 
-    // Al tocar "Borrar Cliente": activa modo borrar sobre la lista
+    // Al tocar "Borrar Cliente": muestra solo los clientes para eliminar
     document.getElementById('btnAccionBorrar').addEventListener('click', () => {
-      modoBorrar = !modoBorrar;
+      formAgregar.classList.add('hidden');
+      modoBorrar = true;
       mostrarLista = true;
-      document.getElementById('modoBorrarBanner').classList.toggle('hidden', !modoBorrar);
-      document.getElementById('panelBuscador').classList.remove('hidden');
+      document.getElementById('modoBorrarBanner').classList.remove('hidden');
+      panelBuscador.classList.remove('hidden');
       renderLista();
+    });
+
+    document.getElementById('btnCerrarLista').addEventListener('click', () => {
+      ocultarListaYBuscador();
     });
 
     formAgregar.addEventListener('submit', (e) => {
@@ -282,11 +315,7 @@
       document.getElementById('cliFecha').value = new Date().toISOString().slice(0, 10);
       document.getElementById('cliPorcentaje').value = getInteresBasePct();
       formAgregar.classList.add('hidden');
-      mostrarLista = true;
-      document.getElementById('panelBuscador').classList.remove('hidden');
-      clienteSeleccionadoId = nuevo.id;
-      renderLista();
-      renderFicha();
+      alert('Cliente guardado correctamente.');
     });
 
     document.getElementById('inputBuscarCliente').addEventListener('input', () => {
@@ -299,20 +328,17 @@
       const filtrados = getClientes().filter(c => c.id !== id);
       saveClientes(filtrados);
       if (clienteSeleccionadoId === id) {
-        clienteSeleccionadoId = null;
-        document.getElementById('fichaCliente').classList.add('hidden');
+        cerrarFichaCliente();
       }
       renderLista();
     }
 
-    // Muestra solo los nombres de los clientes cuando está activa la vista de lista
     function renderLista() {
-      const cont = document.getElementById('contenedorLista');
       if (!mostrarLista) {
-        cont.classList.add('hidden');
+        contenedorLista.classList.add('hidden');
         return;
       }
-      cont.classList.remove('hidden');
+      contenedorLista.classList.remove('hidden');
 
       const q = document.getElementById('inputBuscarCliente').value.trim().toLowerCase();
       const clientes = getClientes().filter(c => {
@@ -321,31 +347,32 @@
       });
 
       if (clientes.length === 0) {
-        cont.innerHTML = '<div class="p-5 text-sm text-zinc-400">No hay clientes registrados que coincidan.</div>';
+        contenedorLista.innerHTML = '<div class="p-5 text-sm text-zinc-400">No hay clientes registrados que coincidan.</div>';
         return;
       }
 
-      cont.innerHTML = clientes.map(c => `
+      contenedorLista.innerHTML = clientes.map(c => `
         <div class="p-4 flex items-center justify-between gap-3 hover:bg-stone-50 transition">
-          <button type="button" onclick="seleccionarCliente('${c.id}')" class="flex-1 text-left">
-            <span class="font-bold text-zinc-900">${c.nombre}</span>
-          </button>
-          ${modoBorrar ? `
-            <button type="button" onclick="eliminarCliente('${c.id}')"
-              class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700">
-              Eliminar
-            </button>
-          ` : ''}
+          ${modoBorrar
+            ? `<span class="font-bold text-zinc-900 flex-1">${c.nombre}</span>
+               <button type="button" onclick="eliminarCliente('${c.id}')"
+                 class="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700">
+                 Eliminar
+               </button>`
+            : `<button type="button" onclick="seleccionarCliente('${c.id}')" class="flex-1 text-left">
+                 <span class="font-bold text-zinc-900">${c.nombre}</span>
+               </button>`}
         </div>
       `).join('');
     }
 
-    // Solo al tocar un cliente aparece su ficha y tablas
     window.seleccionarCliente = (id) => {
       clienteSeleccionadoId = id;
       renderFicha();
       document.getElementById('fichaCliente').scrollIntoView({ behavior: 'smooth' });
     };
+
+    window.cerrarFichaCliente = cerrarFichaCliente;
 
     window.guardarPorcentajeCliente = (clienteId) => {
       const input = document.getElementById(`pctCliente_${clienteId}`);
@@ -595,9 +622,9 @@
               </button>
             </div>
 
-            <button type="button" onclick="eliminarCliente('${c.id}')"
-              class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold hover:bg-rose-100">
-              Borrar Cliente
+            <button type="button" onclick="cerrarFichaCliente()"
+              class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-zinc-800 border border-stone-300 text-xs font-bold">
+              Cerrar ✕
             </button>
           </div>
         </div>
@@ -710,3 +737,4 @@
   </script>
 </body>
 </html>
+
