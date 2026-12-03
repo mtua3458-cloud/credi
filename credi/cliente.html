@@ -42,7 +42,7 @@
       </button>
     </div>
 
-    <!-- FORMULARIO DESPLEGABLE PARA AGREGAR CLIENTE (MONTO EN $ -> EQUIVALENTE EN Bs.) -->
+    <!-- FORMULARIO DESPLEGABLE PARA AGREGAR CLIENTE -->
     <form id="formAgregarCliente" class="hidden bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-bold text-zinc-900">Nuevo Cliente y Préstamo</h2>
@@ -52,50 +52,43 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <!-- 1. Nombre -->
         <div>
           <label class="block text-xs font-semibold uppercase text-zinc-500 mb-1">Nombre</label>
           <input id="cliNombre" type="text" required placeholder="Ej. María Gómez"
             class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-300 text-sm" />
         </div>
 
-        <!-- 2. Cédula -->
         <div>
           <label class="block text-xs font-semibold uppercase text-zinc-500 mb-1">Cédula</label>
           <input id="cliCedula" type="text" required placeholder="Ej. V-18456789"
             class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-300 text-sm" />
         </div>
 
-        <!-- 3. Fecha de préstamo -->
         <div>
           <label class="block text-xs font-semibold uppercase text-zinc-500 mb-1">Fecha de Préstamo</label>
           <input id="cliFecha" type="date" required
             class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-300 text-sm" />
         </div>
 
-        <!-- 4. Monto de préstamo en Dólares ($) -->
         <div>
           <label class="block text-xs font-semibold uppercase text-zinc-500 mb-1">Monto de Préstamo ($)</label>
-          <input id="cliMontoUsd" type="number" step="0.01" min="0.01" required placeholder="Ej. 100.00"
+          <input id="cliMontoUsd" type="number" step="0.01" min="0.01" required placeholder="Ej. 700.00"
             class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-300 text-sm font-bold text-zinc-900" />
         </div>
 
-        <!-- Equivalente en Bolívares (Bs.) -->
         <div>
           <label class="block text-xs font-semibold uppercase text-zinc-500 mb-1">Equivalente en Bolívares (Bs.)</label>
           <input id="cliMontoBs" type="number" step="0.01" min="0.01" required placeholder="0.00"
             class="w-full px-3.5 py-2 rounded-xl bg-emerald-50/60 border border-emerald-200 text-sm font-bold text-emerald-900" />
         </div>
 
-        <!-- Teléfono opcional -->
         <div>
-          <label class="block text-xs font-semibold uppercase text-zinc-500 mb-1">Teléfono (Opcional)</label>
-          <input id="cliTelefono" type="text" placeholder="Ej. 0412-0000000"
-            class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-300 text-sm" />
+          <label class="block text-xs font-semibold uppercase text-zinc-500 mb-1">Porcentaje Mensual Personalizado (%)</label>
+          <input id="cliPorcentaje" type="number" step="0.1" min="0" max="100"
+            class="w-full px-3.5 py-2 rounded-xl bg-amber-50/60 border border-amber-200 text-sm font-bold text-amber-900" />
         </div>
       </div>
 
-      <!-- 5. Descripción -->
       <div>
         <label class="block text-xs font-semibold uppercase text-zinc-500 mb-1">Descripción</label>
         <textarea id="cliDescripcion" rows="2" placeholder="Detalles del préstamo o acuerdo..."
@@ -127,7 +120,7 @@
     <div id="contenedorLista" class="bg-white rounded-2xl border border-stone-200 shadow-xs divide-y divide-stone-100"></div>
 
     <!-- FICHA DETALLADA DEL CLIENTE SELECCIONADO -->
-    <section id="fichaCliente" class="hidden bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs space-y-5"></section>
+    <section id="fichaCliente" class="hidden bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs space-y-6"></section>
   </main>
 
   <script>
@@ -150,9 +143,14 @@
       return isNaN(t) || t <= 0 ? 50 : t;
     };
 
-    const getInteresPct = () => {
+    const getInteresBasePct = () => {
       const n = parseFloat(localStorage.getItem(KEYS.INTERES));
       return isNaN(n) || n < 0 ? 7 : n;
+    };
+
+    const getInteresClientePct = (cliente) => {
+      const p = parseFloat(cliente.porcentaje);
+      return !isNaN(p) && p >= 0 ? p : getInteresBasePct();
     };
 
     const getClientes = () => JSON.parse(localStorage.getItem(KEYS.CLIENTES) || '[]');
@@ -163,8 +161,9 @@
     let mostrarLista = true;
     let clienteSeleccionadoId = new URLSearchParams(window.location.search).get('id') || null;
 
-    document.getElementById('badgeTasa').textContent = `Tasa: Bs. ${getTasa().toFixed(2)} / $ • ${getInteresPct()}%/mes`;
+    document.getElementById('badgeTasa').textContent = `Tasa: Bs. ${getTasa().toFixed(2)} / $ • Base: ${getInteresBasePct()}%`;
     document.getElementById('cliFecha').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('cliPorcentaje').value = getInteresBasePct();
 
     const fmtBs = (n) => {
       if (ocultarMontos) return '••••••';
@@ -187,43 +186,51 @@
 
     function calcularEstado(cliente) {
       const tasa = getTasa();
+      const pct = getInteresClientePct(cliente);
       const capitalUsd = parseFloat(cliente.montoUsd) || ((parseFloat(cliente.montoBs) || 0) / tasa);
       const meses = calcularMeses(cliente.fechaPrestamo);
-      const factorInteres = getInteresPct() / 100;
+      const factor = pct / 100;
 
-      const interesUsd = capitalUsd * factorInteres * meses;
-      const totalUsd = capitalUsd + interesUsd;
-      const abonadoUsd = (cliente.pagos || []).reduce((acc, p) => {
-        const pUsd = parseFloat(p.montoUsd);
-        if (!isNaN(pUsd)) return acc + pUsd;
-        return acc + ((parseFloat(p.montoBs) || 0) / tasa);
-      }, 0);
-      const saldoUsd = Math.max(0, totalUsd - abonadoUsd);
+      const interesMesUsd = capitalUsd * factor;
+      const interesAcumuladoUsd = interesMesUsd * meses;
+
+      const abonosCapital = cliente.abonosCapital || [];
+      const pagosInteres = cliente.pagosInteres || [];
+
+      const abonadoCapitalUsd = abonosCapital.reduce((acc, p) => acc + (parseFloat(p.montoUsd) || 0), 0);
+      const pagadoInteresUsd = pagosInteres.reduce((acc, p) => acc + (parseFloat(p.montoUsd) || 0), 0);
+
+      const capitalRestanteUsd = Math.max(0, capitalUsd - abonadoCapitalUsd);
+      const interesPendienteUsd = Math.max(0, interesAcumuladoUsd - pagadoInteresUsd);
+      const totalAbonadoUsd = abonadoCapitalUsd + pagadoInteresUsd;
+      const saldoPendienteUsd = capitalRestanteUsd + interesPendienteUsd;
 
       return {
+        pct,
+        meses,
         capitalUsd,
-        interesUsd,
-        totalUsd,
-        abonadoUsd,
-        saldoUsd,
         capitalBs: capitalUsd * tasa,
-        interesBs: interesUsd * tasa,
-        totalBs: totalUsd * tasa,
-        abonadoBs: abonadoUsd * tasa,
-        saldoBs: saldoUsd * tasa,
-        meses
+        interesMesUsd,
+        interesMesBs: interesMesUsd * tasa,
+        interesAcumuladoUsd,
+        interesAcumuladoBs: interesAcumuladoUsd * tasa,
+        abonadoCapitalUsd,
+        abonadoCapitalBs: abonadoCapitalUsd * tasa,
+        capitalRestanteUsd,
+        capitalRestanteBs: capitalRestanteUsd * tasa,
+        totalAbonadoUsd,
+        totalAbonadoBs: totalAbonadoUsd * tasa,
+        saldoPendienteUsd,
+        saldoPendienteBs: saldoPendienteUsd * tasa
       };
     }
 
-    // Entrada principal en Dólares ($) -> calcula equivalente en Bolívares (Bs.)
     const cliMontoUsd = document.getElementById('cliMontoUsd');
     const cliMontoBs = document.getElementById('cliMontoBs');
-
     cliMontoUsd.addEventListener('input', () => {
       const usd = parseFloat(cliMontoUsd.value) || 0;
       cliMontoBs.value = (usd * getTasa()).toFixed(2);
     });
-
     cliMontoBs.addEventListener('input', () => {
       const bs = parseFloat(cliMontoBs.value) || 0;
       cliMontoUsd.value = (bs / getTasa()).toFixed(2);
@@ -231,6 +238,7 @@
 
     const formAgregar = document.getElementById('formAgregarCliente');
     document.getElementById('btnAccionAgregar').addEventListener('click', () => {
+      document.getElementById('cliPorcentaje').value = getInteresBasePct();
       formAgregar.classList.toggle('hidden');
     });
     document.getElementById('btnCerrarForm').addEventListener('click', () => {
@@ -264,6 +272,8 @@
       const tasa = getTasa();
       const montoUsd = parseFloat(cliMontoUsd.value) || 0;
       const montoBs = parseFloat(cliMontoBs.value) || (montoUsd * tasa);
+      const pctInput = parseFloat(document.getElementById('cliPorcentaje').value);
+      const porcentaje = !isNaN(pctInput) && pctInput >= 0 ? pctInput : getInteresBasePct();
 
       const nuevo = {
         id: 'cli_' + Date.now(),
@@ -272,9 +282,10 @@
         fechaPrestamo: document.getElementById('cliFecha').value,
         montoUsd,
         montoBs,
-        telefono: document.getElementById('cliTelefono').value.trim(),
+        porcentaje,
         descripcion: document.getElementById('cliDescripcion').value.trim(),
-        pagos: []
+        pagosInteres: [],
+        abonosCapital: []
       };
 
       const lista = getClientes();
@@ -283,6 +294,7 @@
 
       formAgregar.reset();
       document.getElementById('cliFecha').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('cliPorcentaje').value = getInteresBasePct();
       formAgregar.classList.add('hidden');
       clienteSeleccionadoId = nuevo.id;
       renderLista();
@@ -335,14 +347,14 @@
         return `
           <div class="p-4 flex items-center justify-between gap-3 hover:bg-stone-50 transition">
             <button type="button" onclick="seleccionarCliente('${c.id}')" class="flex-1 text-left">
-              <div class="font-bold text-zinc-900">${c.nombre}</div>
+              <div class="font-bold text-zinc-900">${c.nombre} <span class="text-xs font-semibold text-amber-800 ml-1">(${est.pct}%)</span></div>
               <div class="text-xs text-zinc-500">
                 ${c.cedula || 'Sin cédula'} • Fecha: ${c.fechaPrestamo || '-'} • Meses: ${est.meses}
               </div>
             </button>
             <div class="text-right">
-              <div class="text-sm font-bold text-zinc-900">${fmtUsd(est.saldoUsd)}</div>
-              <div class="text-[11px] text-emerald-800 font-semibold">${fmtBs(est.saldoBs)}</div>
+              <div class="text-sm font-bold text-zinc-900">${fmtUsd(est.saldoPendienteUsd)}</div>
+              <div class="text-[11px] text-emerald-800 font-semibold">${fmtBs(est.saldoPendienteBs)}</div>
             </div>
             ${modoBorrar ? `
               <button type="button" onclick="eliminarCliente('${c.id}')"
@@ -361,23 +373,70 @@
       document.getElementById('fichaCliente').scrollIntoView({ behavior: 'smooth' });
     };
 
-    window.registrarPagoMes = (clienteId, numeroMes, montoCuotaUsd, montoCuotaBs) => {
+    // Actualizar porcentaje personalizado del cliente seleccionado
+    window.guardarPorcentajeCliente = (clienteId) => {
+      const input = document.getElementById(`pctCliente_${clienteId}`);
+      const val = parseFloat(input.value);
+      if (isNaN(val) || val < 0) {
+        alert('Ingresa un porcentaje válido.');
+        return;
+      }
+      const lista = getClientes();
+      const idx = lista.findIndex(c => c.id === clienteId);
+      if (idx === -1) return;
+      lista[idx].porcentaje = val;
+      saveClientes(lista);
+      renderLista();
+      renderFicha();
+    };
+
+    // Marcar / desmarcar pago de interés mensual
+    window.togglePagoInteres = (clienteId, numeroMes, montoUsd) => {
       const lista = getClientes();
       const idx = lista.findIndex(c => c.id === clienteId);
       if (idx === -1) return;
       const c = lista[idx];
-      c.pagos = c.pagos || [];
-      const existeIdx = c.pagos.findIndex(p => p.mes === numeroMes);
-      if (existeIdx >= 0) {
-        c.pagos.splice(existeIdx, 1);
+      c.pagosInteres = c.pagosInteres || [];
+      const existe = c.pagosInteres.findIndex(p => p.mes === numeroMes);
+      if (existe >= 0) {
+        c.pagosInteres.splice(existe, 1);
       } else {
-        c.pagos.push({
-          mes: numeroMes,
-          montoUsd: montoCuotaUsd,
-          montoBs: montoCuotaBs,
-          fecha: new Date().toISOString().slice(0, 10)
-        });
+        c.pagosInteres.push({ mes: numeroMes, montoUsd, fecha: new Date().toISOString().slice(0, 10) });
       }
+      saveClientes(lista);
+      renderLista();
+      renderFicha();
+    };
+
+    // Marcar / desmarcar pago de préstamo (abono a capital) con cantidad pagada
+    window.togglePagoPrestamo = (clienteId, numeroMes) => {
+      const lista = getClientes();
+      const idx = lista.findIndex(c => c.id === clienteId);
+      if (idx === -1) return;
+      const c = lista[idx];
+      c.abonosCapital = c.abonosCapital || [];
+
+      const existeIdx = c.abonosCapital.findIndex(p => p.mes === numeroMes);
+      if (existeIdx >= 0) {
+        c.abonosCapital.splice(existeIdx, 1);
+        saveClientes(lista);
+        renderLista();
+        renderFicha();
+        return;
+      }
+
+      const inputCant = document.getElementById(`abonoMes_${clienteId}_${numeroMes}`);
+      const montoUsd = parseFloat(inputCant ? inputCant.value : 0) || 0;
+      if (montoUsd <= 0) {
+        alert('Ingresa una cantidad pagada mayor a 0 para descontar del préstamo.');
+        return;
+      }
+
+      c.abonosCapital.push({
+        mes: numeroMes,
+        montoUsd,
+        fecha: new Date().toISOString().slice(0, 10)
+      });
       saveClientes(lista);
       renderLista();
       renderFicha();
@@ -393,32 +452,69 @@
 
       ficha.classList.remove('hidden');
       const est = calcularEstado(c);
-      const pct = getInteresPct();
-      const factor = pct / 100;
+      const tasa = getTasa();
       const totalMesesMostrar = Math.max(1, est.meses);
 
-      let filasMeses = '';
+      // Renglón 1: Mes | Interés | Estado | Control
+      let filasInteres = '';
       for (let m = 1; m <= totalMesesMostrar; m++) {
-        const cuotaUsd = est.capitalUsd * factor;
-        const cuotaBs = est.capitalBs * factor;
-        const pagoRegistrado = (c.pagos || []).find(p => p.mes === m);
-        filasMeses += `
+        const pagoInt = (c.pagosInteres || []).find(p => p.mes === m);
+        filasInteres += `
           <tr class="border-t border-stone-100 text-sm">
             <td class="py-2.5 pr-3 font-semibold text-zinc-800">Mes ${m}</td>
             <td class="py-2.5 px-3">
-              <span class="font-semibold">${fmtUsd(cuotaUsd)}</span>
-              <span class="text-xs text-zinc-500">(${fmtBs(cuotaBs)})</span>
+              <span class="font-semibold">${fmtUsd(est.interesMesUsd)}</span>
+              <span class="text-xs text-zinc-500">(${fmtBs(est.interesMesBs)})</span>
             </td>
             <td class="py-2.5 px-3">
-              ${pagoRegistrado
-                ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Pagó (${pagoRegistrado.fecha})</span>`
-                : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900">No pagó</span>`}
+              ${pagoInt
+                ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Pagó (${pagoInt.fecha})</span>`
+                : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900">Pendiente</span>`}
             </td>
             <td class="py-2.5 pl-3 text-right">
-              <button type="button" onclick="registrarPagoMes('${c.id}', ${m}, ${cuotaUsd}, ${cuotaBs})"
-                class="px-3 py-1 rounded-xl text-xs font-bold ${pagoRegistrado ? 'bg-stone-200 text-zinc-700' : 'bg-emerald-700 text-white hover:bg-emerald-800'}">
-                ${pagoRegistrado ? 'Desmarcar' : '✓ Marcar Pagó'}
+              <button type="button" onclick="togglePagoInteres('${c.id}', ${m}, ${est.interesMesUsd})"
+                class="px-3 py-1 rounded-xl text-xs font-bold ${pagoInt ? 'bg-stone-200 text-zinc-700' : 'bg-emerald-700 text-white hover:bg-emerald-800'}">
+                ${pagoInt ? '✓ Pagado' : 'Marcar Pagó'}
               </button>
+            </td>
+          </tr>
+        `;
+      }
+
+      // Renglón 2: Mes | Pago de Préstamo | Estado | Cantidad Pagada (descuenta al préstamo total) | Check Marcar como Pagado
+      let filasPrestamo = '';
+      for (let m = 1; m <= totalMesesMostrar; m++) {
+        const abono = (c.abonosCapital || []).find(p => p.mes === m);
+        const valorDefectoUsd = abono ? abono.montoUsd : est.capitalRestanteUsd.toFixed(2);
+        const abonoBs = (abono ? abono.montoUsd : 0) * tasa;
+
+        filasPrestamo += `
+          <tr class="border-t border-stone-100 text-sm">
+            <td class="py-2.5 pr-3 font-semibold text-zinc-800">Mes ${m}</td>
+            <td class="py-2.5 px-3">
+              <div class="font-semibold text-zinc-900">${abono ? fmtUsd(abono.montoUsd) : fmtUsd(0)}</div>
+              <div class="text-xs text-zinc-500">${abono ? fmtBs(abonoBs) : fmtBs(0)}</div>
+            </td>
+            <td class="py-2.5 px-3">
+              ${abono
+                ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Descontado (${abono.fecha})</span>`
+                : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-stone-100 text-zinc-700">Sin abono</span>`}
+            </td>
+            <td class="py-2.5 px-3">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-zinc-500">$</span>
+                <input id="abonoMes_${c.id}_${m}" type="number" step="0.01" min="0.01"
+                  value="${valorDefectoUsd}" ${abono ? 'disabled' : ''}
+                  class="w-28 px-2.5 py-1 rounded-lg bg-stone-50 border border-stone-300 text-xs font-bold text-zinc-900 disabled:opacity-60" />
+              </div>
+            </td>
+            <td class="py-2.5 pl-3 text-right">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" ${abono ? 'checked' : ''}
+                  onchange="togglePagoPrestamo('${c.id}', ${m})"
+                  class="w-4 h-4 accent-emerald-700 rounded cursor-pointer" />
+                <span class="text-xs font-bold text-zinc-800">Marcar como pagado</span>
+              </label>
             </td>
           </tr>
         `;
@@ -429,54 +525,91 @@
           <div>
             <h2 class="text-xl font-bold text-zinc-900">${c.nombre}</h2>
             <p class="text-xs text-zinc-500 mt-0.5">
-              Cédula: <strong>${c.cedula || 'N/A'}</strong> • Teléfono: <strong>${c.telefono || 'N/A'}</strong> • Fecha inicio: <strong>${c.fechaPrestamo}</strong>
+              Cédula: <strong>${c.cedula || 'N/A'}</strong> • Fecha préstamo: <strong>${c.fechaPrestamo}</strong>
             </p>
           </div>
-          <button type="button" onclick="eliminarCliente('${c.id}')"
-            class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold hover:bg-rose-100">
-            Borrar Cliente
-          </button>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl">
+              <span class="text-xs font-bold text-amber-900">% Préstamo:</span>
+              <input id="pctCliente_${c.id}" type="number" step="0.1" min="0" max="100" value="${est.pct}"
+                class="w-16 px-2 py-0.5 rounded-lg bg-white border border-amber-300 text-xs font-bold text-zinc-900" />
+              <button type="button" onclick="guardarPorcentajeCliente('${c.id}')"
+                class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold">
+                Aplicar
+              </button>
+            </div>
+
+            <button type="button" onclick="eliminarCliente('${c.id}')"
+              class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold hover:bg-rose-100">
+              Borrar Cliente
+            </button>
+          </div>
         </div>
 
         <p class="text-sm text-zinc-700 bg-stone-50 p-3.5 rounded-xl border border-stone-200/70">
           ${c.descripcion || 'Sin descripción registrada.'}
         </p>
 
+        <!-- 4 RESÚMENES PRINCIPALES -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/70">
-            <div class="text-xs text-zinc-500">Capital Prestado</div>
-            <div class="text-base font-bold text-zinc-900 mt-0.5">${fmtUsd(est.capitalUsd)}</div>
-            <div class="text-xs text-zinc-500">${fmtBs(est.capitalBs)}</div>
+            <div class="text-xs text-zinc-500">Capital de Préstamo</div>
+            <div class="text-base font-bold text-zinc-900 mt-0.5">${fmtUsd(est.capitalRestanteUsd)}</div>
+            <div class="text-xs text-zinc-500">${fmtBs(est.capitalRestanteBs)} <span class="text-[11px]">(Inicial: ${fmtUsd(est.capitalUsd)})</span></div>
           </div>
           <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80">
-            <div class="text-xs text-amber-800">Meses / Interés ${pct}%</div>
-            <div class="text-base font-bold text-amber-800 mt-0.5">${est.meses} m • +${fmtUsd(est.interesUsd)}</div>
-            <div class="text-xs text-amber-700">+${fmtBs(est.interesBs)}</div>
+            <div class="text-xs text-amber-800">Interés del Mes (${est.pct}%)</div>
+            <div class="text-base font-bold text-amber-800 mt-0.5">${fmtUsd(est.interesMesUsd)}</div>
+            <div class="text-xs text-amber-700">${fmtBs(est.interesMesBs)}</div>
           </div>
           <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
             <div class="text-xs text-emerald-800">Total Abonado</div>
-            <div class="text-base font-bold text-emerald-700 mt-0.5">${fmtUsd(est.abonadoUsd)}</div>
-            <div class="text-xs text-emerald-700">${fmtBs(est.abonadoBs)}</div>
+            <div class="text-base font-bold text-emerald-700 mt-0.5">${fmtUsd(est.totalAbonadoUsd)}</div>
+            <div class="text-xs text-emerald-700">${fmtBs(est.totalAbonadoBs)}</div>
           </div>
           <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200/80">
             <div class="text-xs text-rose-700">Saldo Pendiente</div>
-            <div class="text-base font-bold text-rose-700 mt-0.5">${fmtUsd(est.saldoUsd)}</div>
-            <div class="text-xs text-rose-700">${fmtBs(est.saldoBs)}</div>
+            <div class="text-base font-bold text-rose-700 mt-0.5">${fmtUsd(est.saldoPendienteUsd)}</div>
+            <div class="text-xs text-rose-700">${fmtBs(est.saldoPendienteBs)}</div>
           </div>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left">
-            <thead>
-              <tr class="text-xs uppercase text-zinc-400 border-b border-stone-200">
-                <th class="py-2 pr-3">Mes</th>
-                <th class="py-2 px-3">Interés ${pct}%</th>
-                <th class="py-2 px-3">Estado</th>
-                <th class="py-2 pl-3 text-right">Control</th>
-              </tr>
-            </thead>
-            <tbody>${filasMeses}</tbody>
-          </table>
+        <!-- RENGLÓN 1: INTERESES MENSUALES -->
+        <div class="space-y-2">
+          <h3 class="text-sm font-bold uppercase tracking-wide text-zinc-700">Control de Interés Mensual (${est.pct}%)</h3>
+          <div class="overflow-x-auto border border-stone-200 rounded-xl">
+            <table class="w-full text-left bg-white">
+              <thead>
+                <tr class="text-xs uppercase text-zinc-500 bg-stone-50 border-b border-stone-200">
+                  <th class="py-2.5 px-3">Mes</th>
+                  <th class="py-2.5 px-3">Interés</th>
+                  <th class="py-2.5 px-3">Estado</th>
+                  <th class="py-2.5 px-3 text-right">Control</th>
+                </tr>
+              </thead>
+              <tbody>${filasInteres}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- RENGLÓN 2: PAGO DE PRÉSTAMO (ABONO A CAPITAL) -->
+        <div class="space-y-2">
+          <h3 class="text-sm font-bold uppercase tracking-wide text-zinc-700">Pago de Préstamo (Descuento a Capital)</h3>
+          <div class="overflow-x-auto border border-stone-200 rounded-xl">
+            <table class="w-full text-left bg-white">
+              <thead>
+                <tr class="text-xs uppercase text-zinc-500 bg-stone-50 border-b border-stone-200">
+                  <th class="py-2.5 px-3">Mes</th>
+                  <th class="py-2.5 px-3">Pago de Préstamo</th>
+                  <th class="py-2.5 px-3">Estado</th>
+                  <th class="py-2.5 px-3">Cantidad Pagada</th>
+                  <th class="py-2.5 px-3 text-right">Marcar como pagado</th>
+                </tr>
+              </thead>
+              <tbody>${filasPrestamo}</tbody>
+            </table>
+          </div>
         </div>
       `;
     }
@@ -486,4 +619,3 @@
   </script>
 </body>
 </html>
-
