@@ -6,18 +6,18 @@
   <title>CrediGestión — Acceso</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-800 flex items-center justify-center p-4">
+<body class="min-h-screen bg-gradient-to-br from-black via-slate-950 to-blue-950 text-slate-100 flex items-center justify-center p-4">
 
-  <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 p-6 sm:p-8">
+  <div class="w-full max-w-md bg-slate-950/90 rounded-2xl shadow-2xl border border-blue-900/50 p-6 sm:p-8">
     <div class="text-center mb-6">
-      <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-emerald-600 text-white font-bold text-xl mb-2">
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-blue-600 text-white font-bold text-xl mb-2 shadow-lg shadow-blue-950">
         CG
       </div>
-      <h1 class="text-2xl font-bold text-slate-900">CrediGestión</h1>
+      <h1 class="text-2xl font-bold text-white">CrediGestión</h1>
     </div>
 
     <!-- Banner de primer uso -->
-    <div id="bannerPrimerUso" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+    <div id="bannerPrimerUso" class="hidden mb-4 p-3 rounded-xl bg-blue-950/80 border border-blue-800/60 text-blue-200 text-xs">
       Primer inicio detectado: crea el usuario principal. Luego los demás se crearán desde adentro o con el Código Maestro.
     </div>
 
@@ -27,27 +27,27 @@
     <!-- PESTAÑA: INICIAR SESIÓN -->
     <form id="formLogin" class="space-y-4">
       <div>
-        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Usuario</label>
+        <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Usuario</label>
         <input id="loginUsuario" type="text" required placeholder="Ej. admin"
-          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-blue-900/60 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
       </div>
       <div>
-        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Contraseña</label>
+        <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Contraseña</label>
         <input id="loginClave" type="password" required placeholder="••••••••"
-          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-blue-900/60 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
       </div>
 
       <div class="flex items-center justify-between text-xs">
-        <button type="button" id="btnIrRecuperar" class="text-emerald-700 font-semibold hover:underline">
+        <button type="button" id="btnIrRecuperar" class="text-blue-400 font-semibold hover:underline">
           Olvidé mi contraseña
         </button>
-        <button type="button" id="btnIrRegistroExterno" class="text-slate-600 font-semibold hover:underline">
+        <button type="button" id="btnIrRegistroExterno" class="text-slate-400 font-semibold hover:text-white hover:underline">
           Crear usuario
         </button>
       </div>
 
       <button type="submit"
-        class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition">
+        class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold transition shadow-lg shadow-blue-950/60">
         Entrar
       </button>
     </form>
@@ -55,32 +55,32 @@
     <!-- PESTAÑA: CREAR PRIMER USUARIO O CON CÓDIGO MAESTRO -->
     <form id="formRegistro" class="hidden space-y-4">
       <div id="bloqueCodigoMaestro">
-        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Código Maestro</label>
+        <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Código Maestro</label>
         <input id="regCodigoMaestro" type="password" placeholder="Código clave de autorización"
-          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-blue-900/60 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
       </div>
       <div>
-        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nuevo Usuario</label>
+        <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Nuevo Usuario</label>
         <input id="regUsuario" type="text" required placeholder="Nombre de usuario"
-          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-blue-900/60 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
       </div>
       <div>
-        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Contraseña</label>
+        <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Contraseña</label>
         <input id="regClave" type="password" required placeholder="Mínimo 4 caracteres"
-          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-blue-900/60 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
       </div>
       <div>
-        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Palabra Clave de Recuperación</label>
+        <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Palabra Clave de Recuperación</label>
         <input id="regPalabra" type="text" required placeholder="Ej. nombre de mascota o ciudad"
-          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-blue-900/60 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
       </div>
 
       <button type="submit"
-        class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold transition">
+        class="w-full py-2.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-semibold transition">
         Guardar Usuario
       </button>
       <button type="button" id="btnVolverLoginDesdeReg"
-        class="w-full py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-medium hover:bg-slate-50">
+        class="w-full py-2 rounded-xl border border-blue-900/50 text-slate-300 text-sm font-medium hover:bg-blue-950/60">
         Volver a iniciar sesión
       </button>
     </form>
@@ -88,34 +88,33 @@
     <!-- PESTAÑA: RECUPERAR CONTRASEÑA -->
     <form id="formRecuperar" class="hidden space-y-4">
       <div>
-        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Usuario</label>
+        <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Usuario</label>
         <input id="recUsuario" type="text" required placeholder="Tu usuario"
-          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-blue-900/60 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
       </div>
       <div>
-        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Palabra Clave</label>
+        <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Palabra Clave</label>
         <input id="recPalabra" type="text" required placeholder="Tu palabra clave"
-          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-blue-900/60 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
       </div>
       <div>
-        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nueva Contraseña</label>
+        <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Nueva Contraseña</label>
         <input id="recNuevaClave" type="password" required placeholder="Nueva contraseña"
-          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-blue-900/60 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
       </div>
 
       <button type="submit"
-        class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition">
+        class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold transition">
         Restablecer Contraseña
       </button>
       <button type="button" id="btnVolverLoginDesdeRec"
-        class="w-full py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-medium hover:bg-slate-50">
+        class="w-full py-2 rounded-xl border border-blue-900/50 text-slate-300 text-sm font-medium hover:bg-blue-950/60">
         Volver a iniciar sesión
       </button>
     </form>
   </div>
 
   <script>
-    // Claves compartidas para la base local y futura conexión con Supabase
     const STORAGE_KEYS = {
       USUARIOS: 'credigestion_usuarios_v1',
       CODIGO_MAESTRO: 'credigestion_codigo_maestro_v1',
@@ -138,8 +137,8 @@
       alertaAuth.textContent = msg;
       alertaAuth.className = `mb-4 p-3 rounded-xl text-sm font-medium ${
         tipo === 'ok'
-          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-          : 'bg-rose-50 text-rose-800 border border-rose-200'
+          ? 'bg-blue-950 text-blue-200 border border-blue-700/60'
+          : 'bg-rose-950/80 text-rose-200 border border-rose-800/60'
       }`;
       alertaAuth.classList.remove('hidden');
     }
@@ -153,7 +152,6 @@
 
     function inicializarEstado() {
       const usuarios = getUsuarios();
-      // Si ya hay sesión activa, entra directo a cuerpo.html
       const sesion = localStorage.getItem(STORAGE_KEYS.SESION_ACTIVA);
       if (sesion && usuarios.some(u => u.usuario === sesion)) {
         window.location.href = 'cuerpo.html';
@@ -264,3 +262,4 @@
   </script>
 </body>
 </html>
+
