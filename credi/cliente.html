@@ -6,17 +6,17 @@
   <title>CrediGestión — Clientes</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen">
+<body class="bg-gradient-to-br from-black via-slate-950 to-blue-950 text-slate-100 min-h-screen">
 
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+  <header class="bg-black/85 backdrop-blur border-b border-blue-950 sticky top-0 z-20">
     <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <a href="cuerpo.html" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
+        <a href="cuerpo.html" class="px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-blue-950 border border-blue-900/60 text-xs font-bold text-blue-200">
           ← Panel
         </a>
-        <h1 class="text-lg sm:text-xl font-bold text-slate-900">Clientes</h1>
+        <h1 class="text-lg sm:text-xl font-bold text-white">Clientes</h1>
       </div>
-      <span id="badgeTasa" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl"></span>
+      <span id="badgeTasa" class="text-xs font-semibold text-blue-200 bg-blue-950/90 border border-blue-800/60 px-3 py-1.5 rounded-xl"></span>
     </div>
   </header>
 
@@ -25,97 +25,97 @@
     <!-- 4 BOTONES PRINCIPALES -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       <button id="btnAccionAgregar" type="button"
-        class="px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm">
+        class="px-4 py-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-lg shadow-blue-950/60">
         ➕ Agregar Cliente
       </button>
       <button id="btnAccionVer" type="button"
-        class="px-4 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-sm">
+        class="px-4 py-3 rounded-2xl bg-slate-950 hover:bg-blue-950 text-white border border-blue-900/60 font-bold text-sm shadow-lg">
         📋 Ver Cliente
       </button>
-      <button id="btnAccionOjito" type="button"
-        class="px-4 py-3 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold text-sm shadow-sm">
-        👁️ Ojito
+      <button id="btnAccionOjito" type="button" aria-label="Ocultar o mostrar montos"
+        class="px-4 py-3 rounded-2xl bg-slate-950 hover:bg-blue-950 text-blue-200 border border-blue-900/60 font-bold text-sm shadow-lg">
+        👁️
       </button>
       <button id="btnAccionBorrar" type="button"
-        class="px-4 py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-sm shadow-sm">
+        class="px-4 py-3 rounded-2xl bg-rose-950/80 hover:bg-rose-900/80 text-rose-200 border border-rose-800/60 font-bold text-sm shadow-lg">
         🗑️ Borrar Cliente
       </button>
     </div>
 
     <!-- FORMULARIO DESPLEGABLE PARA AGREGAR CLIENTE -->
-    <form id="formAgregarCliente" class="hidden bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <form id="formAgregarCliente" class="hidden bg-slate-950/90 p-5 sm:p-6 rounded-2xl border border-blue-950 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold text-slate-900">Nuevo Cliente y Préstamo (7% Mensual)</h2>
-        <button id="btnCerrarForm" type="button" class="text-xs text-slate-500 hover:text-slate-800 font-semibold">
+        <h2 class="text-base font-bold text-white">Nuevo Cliente y Préstamo (7% Mensual)</h2>
+        <button id="btnCerrarForm" type="button" class="text-xs text-slate-400 hover:text-white font-semibold">
           Cerrar ✕
         </button>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nombre y Apellido</label>
+          <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Nombre y Apellido</label>
           <input id="cliNombre" type="text" required placeholder="Ej. Carlos Pérez"
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            class="w-full px-3.5 py-2 rounded-xl bg-black/75 border border-blue-900/60 text-white placeholder-slate-500 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Cédula / RIF</label>
+          <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Cédula / RIF</label>
           <input id="cliCedula" type="text" placeholder="Ej. V-12345678"
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            class="w-full px-3.5 py-2 rounded-xl bg-black/75 border border-blue-900/60 text-white placeholder-slate-500 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Fecha de Préstamo</label>
+          <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Fecha de Préstamo</label>
           <input id="cliFecha" type="date" required
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            class="w-full px-3.5 py-2 rounded-xl bg-black/75 border border-blue-900/60 text-white text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Monto en Bolívares (Bs.)</label>
+          <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Monto en Bolívares (Bs.)</label>
           <input id="cliMontoBs" type="number" step="0.01" min="0.01" required placeholder="0.00"
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+            class="w-full px-3.5 py-2 rounded-xl bg-black/75 border border-blue-900/60 text-white placeholder-slate-500 text-sm font-semibold" />
         </div>
         <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Equivalente en Dólares ($)</label>
+          <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Equivalente en Dólares ($)</label>
           <input id="cliMontoUsd" type="number" step="0.01" min="0.01" required placeholder="0.00"
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+            class="w-full px-3.5 py-2 rounded-xl bg-black/75 border border-blue-900/60 text-white placeholder-slate-500 text-sm font-semibold" />
         </div>
         <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Teléfono / Nota</label>
+          <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Teléfono / Nota</label>
           <input id="cliTelefono" type="text" placeholder="Ej. 0414-0000000"
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            class="w-full px-3.5 py-2 rounded-xl bg-black/75 border border-blue-900/60 text-white placeholder-slate-500 text-sm" />
         </div>
       </div>
 
       <div>
-        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Descripción del Préstamo</label>
+        <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Descripción del Préstamo</label>
         <textarea id="cliDescripcion" rows="2" placeholder="Detalles, acuerdo o condiciones..."
-          class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+          class="w-full px-3.5 py-2 rounded-xl bg-black/75 border border-blue-900/60 text-white placeholder-slate-500 text-sm"></textarea>
       </div>
 
       <div class="flex justify-end gap-2">
         <button type="submit"
-          class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
+          class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold">
           Guardar Cliente
         </button>
       </div>
     </form>
 
     <!-- BUSCADOR CON LUPITA -->
-    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="bg-slate-950/90 p-4 rounded-2xl border border-blue-950 shadow-lg">
       <div class="relative">
-        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-blue-400">🔍</span>
         <input id="inputBuscarCliente" type="text"
           placeholder="Buscar por nombre, cédula, fecha o cantidad..."
-          class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" />
+          class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-black/75 border border-blue-900/60 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
       </div>
-      <div id="modoBorrarBanner" class="hidden mt-3 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
+      <div id="modoBorrarBanner" class="hidden mt-3 p-2.5 rounded-xl bg-rose-950/80 border border-rose-800/60 text-rose-200 text-xs font-semibold">
         Modo borrar activo: toca "Eliminar" en el cliente que desees borrar.
       </div>
     </div>
 
     <!-- LISTA DE CLIENTES -->
-    <div id="contenedorLista" class="bg-white rounded-2xl border border-slate-200 shadow-sm divide-y divide-slate-100"></div>
+    <div id="contenedorLista" class="bg-slate-950/90 rounded-2xl border border-blue-950 shadow-lg divide-y divide-blue-950/70"></div>
 
     <!-- FICHA DETALLADA DEL CLIENTE SELECCIONADO -->
-    <section id="fichaCliente" class="hidden bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5"></section>
+    <section id="fichaCliente" class="hidden bg-slate-950/90 p-5 sm:p-6 rounded-2xl border border-blue-950 shadow-xl space-y-5"></section>
   </main>
 
   <script>
@@ -204,7 +204,6 @@
 
     document.getElementById('btnAccionOjito').addEventListener('click', () => {
       ocultarMontos = !ocultarMontos;
-      document.getElementById('btnAccionOjito').textContent = ocultarMontos ? '🙈 Mostrar' : '👁️ Ojito';
       renderLista();
       renderFicha();
     });
@@ -284,27 +283,27 @@
       });
 
       if (clientes.length === 0) {
-        cont.innerHTML = '<div class="p-5 text-sm text-slate-400">No hay clientes registrados que coincidan.</div>';
+        cont.innerHTML = '<div class="p-5 text-sm text-slate-500">No hay clientes registrados que coincidan.</div>';
         return;
       }
 
       cont.innerHTML = clientes.map(c => {
         const est = calcularEstado(c);
         return `
-          <div class="p-4 flex items-center justify-between gap-3 hover:bg-slate-50 transition">
+          <div class="p-4 flex items-center justify-between gap-3 hover:bg-blue-950/40 transition">
             <button type="button" onclick="seleccionarCliente('${c.id}')" class="flex-1 text-left">
-              <div class="font-bold text-slate-900">${c.nombre}</div>
-              <div class="text-xs text-slate-500">
+              <div class="font-bold text-white">${c.nombre}</div>
+              <div class="text-xs text-slate-400">
                 ${c.cedula || 'Sin cédula'} • Fecha: ${c.fechaPrestamo || '-'} • Meses: ${est.meses}
               </div>
             </button>
             <div class="text-right">
-              <div class="text-sm font-bold text-slate-900">${fmtMonto(est.saldo)}</div>
-              <div class="text-[11px] text-slate-500">${fmtUsd(est.saldo / getTasa())}</div>
+              <div class="text-sm font-bold text-blue-300">${fmtMonto(est.saldo)}</div>
+              <div class="text-[11px] text-slate-400">${fmtUsd(est.saldo / getTasa())}</div>
             </div>
             ${modoBorrar ? `
               <button type="button" onclick="eliminarCliente('${c.id}')"
-                class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700">
+                class="px-3 py-1.5 rounded-xl bg-rose-700 text-white text-xs font-bold hover:bg-rose-600">
                 Eliminar
               </button>
             ` : ''}
@@ -354,17 +353,17 @@
         const cuotaMesBs = c.montoBs * 0.07;
         const pagoRegistrado = (c.pagos || []).find(p => p.mes === m);
         filasMeses += `
-          <tr class="border-t border-slate-100 text-sm">
-            <td class="py-2.5 pr-3 font-semibold">Mes ${m}</td>
-            <td class="py-2.5 px-3">${fmtMonto(cuotaMesBs)} <span class="text-xs text-slate-400">(${fmtUsd(cuotaMesBs / tasa)})</span></td>
+          <tr class="border-t border-blue-950/70 text-sm">
+            <td class="py-2.5 pr-3 font-semibold text-white">Mes ${m}</td>
+            <td class="py-2.5 px-3 text-slate-200">${fmtMonto(cuotaMesBs)} <span class="text-xs text-slate-400">(${fmtUsd(cuotaMesBs / tasa)})</span></td>
             <td class="py-2.5 px-3">
               ${pagoRegistrado
-                ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Pagó (${pagoRegistrado.fecha})</span>`
-                : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">No pagó</span>`}
+                ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-950 text-blue-200 border border-blue-700/60">Pagó (${pagoRegistrado.fecha})</span>`
+                : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-950/80 text-amber-300 border border-amber-800/60">No pagó</span>`}
             </td>
             <td class="py-2.5 pl-3 text-right">
               <button type="button" onclick="registrarPagoMes('${c.id}', ${m}, ${cuotaMesBs})"
-                class="px-3 py-1 rounded-xl text-xs font-bold ${pagoRegistrado ? 'bg-slate-200 text-slate-700' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
+                class="px-3 py-1 rounded-xl text-xs font-bold ${pagoRegistrado ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-blue-600 text-white hover:bg-blue-500'}">
                 ${pagoRegistrado ? 'Desmarcar' : '✓ Marcar Pagó'}
               </button>
             </td>
@@ -373,46 +372,46 @@
       }
 
       ficha.innerHTML = `
-        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-blue-950 pb-4">
           <div>
-            <h2 class="text-xl font-bold text-slate-900">${c.nombre}</h2>
-            <p class="text-xs text-slate-500 mt-0.5">
-              Cédula: <strong>${c.cedula || 'N/A'}</strong> • Teléfono: <strong>${c.telefono || 'N/A'}</strong> • Fecha inicio: <strong>${c.fechaPrestamo}</strong>
+            <h2 class="text-xl font-bold text-white">${c.nombre}</h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Cédula: <strong class="text-slate-200">${c.cedula || 'N/A'}</strong> • Teléfono: <strong class="text-slate-200">${c.telefono || 'N/A'}</strong> • Fecha inicio: <strong class="text-slate-200">${c.fechaPrestamo}</strong>
             </p>
           </div>
           <button type="button" onclick="eliminarCliente('${c.id}')"
-            class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold hover:bg-rose-100">
+            class="px-3.5 py-2 rounded-xl bg-rose-950/80 text-rose-200 border border-rose-800/60 text-xs font-bold hover:bg-rose-900/80">
             Borrar Cliente
           </button>
         </div>
 
-        <p class="text-sm text-slate-700 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+        <p class="text-sm text-slate-300 bg-black/60 p-3.5 rounded-xl border border-blue-950">
           ${c.descripcion || 'Sin descripción registrada.'}
         </p>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-            <div class="text-xs text-slate-500">Capital Prestado</div>
-            <div class="text-base font-bold text-slate-900 mt-0.5">${fmtMonto(est.capital)}</div>
+          <div class="p-3.5 rounded-xl bg-black/60 border border-blue-950">
+            <div class="text-xs text-slate-400">Capital Prestado</div>
+            <div class="text-base font-bold text-white mt-0.5">${fmtMonto(est.capital)}</div>
           </div>
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-            <div class="text-xs text-slate-500">Meses / Aumento 7%</div>
-            <div class="text-base font-bold text-amber-700 mt-0.5">${est.meses} m • +${fmtMonto(est.interes7)}</div>
+          <div class="p-3.5 rounded-xl bg-black/60 border border-blue-950">
+            <div class="text-xs text-slate-400">Meses / Aumento 7%</div>
+            <div class="text-base font-bold text-amber-400 mt-0.5">${est.meses} m • +${fmtMonto(est.interes7)}</div>
           </div>
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-            <div class="text-xs text-slate-500">Total Abonado</div>
-            <div class="text-base font-bold text-emerald-700 mt-0.5">${fmtMonto(est.abonado)}</div>
+          <div class="p-3.5 rounded-xl bg-black/60 border border-blue-950">
+            <div class="text-xs text-slate-400">Total Abonado</div>
+            <div class="text-base font-bold text-sky-400 mt-0.5">${fmtMonto(est.abonado)}</div>
           </div>
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-            <div class="text-xs text-slate-500">Saldo Pendiente</div>
-            <div class="text-base font-bold text-rose-700 mt-0.5">${fmtMonto(est.saldo)}</div>
+          <div class="p-3.5 rounded-xl bg-black/60 border border-blue-950">
+            <div class="text-xs text-slate-400">Saldo Pendiente</div>
+            <div class="text-base font-bold text-rose-400 mt-0.5">${fmtMonto(est.saldo)}</div>
           </div>
         </div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-left">
             <thead>
-              <tr class="text-xs uppercase text-slate-400 border-b border-slate-200">
+              <tr class="text-xs uppercase text-blue-300/75 border-b border-blue-950">
                 <th class="py-2 pr-3">Mes</th>
                 <th class="py-2 px-3">Interés 7%</th>
                 <th class="py-2 px-3">Estado</th>
