@@ -22,8 +22,8 @@
 
   <main class="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
 
-    <!-- 4 BOTONES PRINCIPALES -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    <!-- 3 BOTONES PRINCIPALES (SIN OOJITO) -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
       <button id="btnAccionAgregar" type="button"
         class="px-4 py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-xs">
         ➕ Agregar Cliente
@@ -31,10 +31,6 @@
       <button id="btnAccionVer" type="button"
         class="px-4 py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-sm shadow-xs">
         📋 Ver Cliente
-      </button>
-      <button id="btnAccionOjito" type="button"
-        class="px-4 py-3 rounded-2xl bg-white hover:bg-stone-50 text-zinc-800 border border-stone-200 font-bold text-sm shadow-xs">
-        👁️ Ojito
       </button>
       <button id="btnAccionBorrar" type="button"
         class="px-4 py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-sm shadow-xs">
@@ -103,23 +99,23 @@
       </div>
     </form>
 
-    <!-- BUSCADOR CON LUPITA -->
-    <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-xs">
+    <!-- BUSCADOR CON LUPITA (OCULTO HASTA TOCAR "VER CLIENTE" O "BORRAR CLIENTE") -->
+    <div id="panelBuscador" class="hidden bg-white p-4 rounded-2xl border border-stone-200 shadow-xs space-y-3">
       <div class="relative">
         <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400">🔍</span>
         <input id="inputBuscarCliente" type="text"
-          placeholder="Buscar por nombre, cédula, fecha o cantidad ($ / Bs.)..."
+          placeholder="Buscar cliente por nombre..."
           class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 text-sm" />
       </div>
-      <div id="modoBorrarBanner" class="hidden mt-3 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
+      <div id="modoBorrarBanner" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
         Modo borrar activo: toca "Eliminar" en el cliente que desees borrar.
       </div>
     </div>
 
-    <!-- LISTA DE CLIENTES -->
-    <div id="contenedorLista" class="bg-white rounded-2xl border border-stone-200 shadow-xs divide-y divide-stone-100"></div>
+    <!-- LISTA DE CLIENTES (SOLO NOMBRES, OCULTA HASTA TOCAR "VER CLIENTE" O "BORRAR CLIENTE") -->
+    <div id="contenedorLista" class="hidden bg-white rounded-2xl border border-stone-200 shadow-xs divide-y divide-stone-100"></div>
 
-    <!-- FICHA DETALLADA DEL CLIENTE SELECCIONADO -->
+    <!-- FICHA Y TABLAS DEL CLIENTE (SOLO APARECEN AL TOCAR UN CLIENTE) -->
     <section id="fichaCliente" class="hidden bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs space-y-6"></section>
   </main>
 
@@ -156,25 +152,18 @@
     const getClientes = () => JSON.parse(localStorage.getItem(KEYS.CLIENTES) || '[]');
     const saveClientes = (list) => localStorage.setItem(KEYS.CLIENTES, JSON.stringify(list));
 
-    let ocultarMontos = false;
     let modoBorrar = false;
-    let mostrarLista = true;
-    let clienteSeleccionadoId = new URLSearchParams(window.location.search).get('id') || null;
+    let mostrarLista = false;
+    let clienteSeleccionadoId = null;
 
     document.getElementById('badgeTasa').textContent = `Tasa: Bs. ${getTasa().toFixed(2)} / $ • Base: ${getInteresBasePct()}%`;
     document.getElementById('cliFecha').value = new Date().toISOString().slice(0, 10);
     document.getElementById('cliPorcentaje').value = getInteresBasePct();
 
-    const fmtBs = (n) => {
-      if (ocultarMontos) return '••••••';
-      return `Bs. ${Number(n || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    };
+    const fmtBs = (n) => `Bs. ${Number(n || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const fmtUsd = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-    const fmtUsd = (n) => {
-      if (ocultarMontos) return '••••';
-      return `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    };
-
+    // Mes calendario cumplido desde la fecha del préstamo
     function calcularMeses(fechaStr) {
       if (!fechaStr) return 0;
       const inicio = new Date(fechaStr + 'T00:00:00');
@@ -188,17 +177,18 @@
       const tasa = getTasa();
       const pct = getInteresClientePct(cliente);
       const capitalUsd = parseFloat(cliente.montoUsd) || ((parseFloat(cliente.montoBs) || 0) / tasa);
-      const meses = calcularMeses(cliente.fechaPrestamo);
+      const mesesTranscurridos = calcularMeses(cliente.fechaPrestamo);
       const factor = pct / 100;
 
       const interesMesUsd = capitalUsd * factor;
-      const interesAcumuladoUsd = interesMesUsd * meses;
+      const interesAcumuladoUsd = interesMesUsd * mesesTranscurridos;
 
       const abonosCapital = cliente.abonosCapital || [];
       const pagosInteres = cliente.pagosInteres || [];
 
       const abonadoCapitalUsd = abonosCapital.reduce((acc, p) => acc + (parseFloat(p.montoUsd) || 0), 0);
       const pagadoInteresUsd = pagosInteres.reduce((acc, p) => acc + (parseFloat(p.montoUsd) || 0), 0);
+      const mesesInteresCubiertos = pagosInteres.reduce((acc, p) => acc + (parseFloat(p.mesesCubiertos) || 1), 0);
 
       const capitalRestanteUsd = Math.max(0, capitalUsd - abonadoCapitalUsd);
       const interesPendienteUsd = Math.max(0, interesAcumuladoUsd - pagadoInteresUsd);
@@ -207,13 +197,12 @@
 
       return {
         pct,
-        meses,
+        mesesTranscurridos,
+        mesesInteresCubiertos,
         capitalUsd,
         capitalBs: capitalUsd * tasa,
         interesMesUsd,
         interesMesBs: interesMesUsd * tasa,
-        interesAcumuladoUsd,
-        interesAcumuladoBs: interesAcumuladoUsd * tasa,
         abonadoCapitalUsd,
         abonadoCapitalBs: abonadoCapitalUsd * tasa,
         capitalRestanteUsd,
@@ -245,25 +234,22 @@
       formAgregar.classList.add('hidden');
     });
 
+    // Al tocar "Ver Cliente": muestra buscador y lista con puro los nombres
     document.getElementById('btnAccionVer').addEventListener('click', () => {
-      mostrarLista = true;
       modoBorrar = false;
+      mostrarLista = true;
       document.getElementById('modoBorrarBanner').classList.add('hidden');
+      document.getElementById('panelBuscador').classList.remove('hidden');
       document.getElementById('inputBuscarCliente').focus();
       renderLista();
     });
 
-    document.getElementById('btnAccionOjito').addEventListener('click', () => {
-      ocultarMontos = !ocultarMontos;
-      document.getElementById('btnAccionOjito').textContent = ocultarMontos ? '🙈 Mostrar' : '👁️ Ojito';
-      renderLista();
-      renderFicha();
-    });
-
+    // Al tocar "Borrar Cliente": activa modo borrar sobre la lista
     document.getElementById('btnAccionBorrar').addEventListener('click', () => {
       modoBorrar = !modoBorrar;
       mostrarLista = true;
       document.getElementById('modoBorrarBanner').classList.toggle('hidden', !modoBorrar);
+      document.getElementById('panelBuscador').classList.remove('hidden');
       renderLista();
     });
 
@@ -296,13 +282,15 @@
       document.getElementById('cliFecha').value = new Date().toISOString().slice(0, 10);
       document.getElementById('cliPorcentaje').value = getInteresBasePct();
       formAgregar.classList.add('hidden');
+      mostrarLista = true;
+      document.getElementById('panelBuscador').classList.remove('hidden');
       clienteSeleccionadoId = nuevo.id;
       renderLista();
       renderFicha();
     });
 
     document.getElementById('inputBuscarCliente').addEventListener('input', () => {
-      mostrarLista = true;
+      if (!mostrarLista) return;
       renderLista();
     });
 
@@ -317,6 +305,7 @@
       renderLista();
     }
 
+    // Muestra solo los nombres de los clientes cuando está activa la vista de lista
     function renderLista() {
       const cont = document.getElementById('contenedorLista');
       if (!mostrarLista) {
@@ -328,13 +317,7 @@
       const q = document.getElementById('inputBuscarCliente').value.trim().toLowerCase();
       const clientes = getClientes().filter(c => {
         if (!q) return true;
-        return (
-          (c.nombre || '').toLowerCase().includes(q) ||
-          (c.cedula || '').toLowerCase().includes(q) ||
-          (c.fechaPrestamo || '').includes(q) ||
-          String(c.montoUsd || '').includes(q) ||
-          String(c.montoBs || '').includes(q)
-        );
+        return (c.nombre || '').toLowerCase().includes(q);
       });
 
       if (clientes.length === 0) {
@@ -342,38 +325,28 @@
         return;
       }
 
-      cont.innerHTML = clientes.map(c => {
-        const est = calcularEstado(c);
-        return `
-          <div class="p-4 flex items-center justify-between gap-3 hover:bg-stone-50 transition">
-            <button type="button" onclick="seleccionarCliente('${c.id}')" class="flex-1 text-left">
-              <div class="font-bold text-zinc-900">${c.nombre} <span class="text-xs font-semibold text-amber-800 ml-1">(${est.pct}%)</span></div>
-              <div class="text-xs text-zinc-500">
-                ${c.cedula || 'Sin cédula'} • Fecha: ${c.fechaPrestamo || '-'} • Meses: ${est.meses}
-              </div>
+      cont.innerHTML = clientes.map(c => `
+        <div class="p-4 flex items-center justify-between gap-3 hover:bg-stone-50 transition">
+          <button type="button" onclick="seleccionarCliente('${c.id}')" class="flex-1 text-left">
+            <span class="font-bold text-zinc-900">${c.nombre}</span>
+          </button>
+          ${modoBorrar ? `
+            <button type="button" onclick="eliminarCliente('${c.id}')"
+              class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700">
+              Eliminar
             </button>
-            <div class="text-right">
-              <div class="text-sm font-bold text-zinc-900">${fmtUsd(est.saldoPendienteUsd)}</div>
-              <div class="text-[11px] text-emerald-800 font-semibold">${fmtBs(est.saldoPendienteBs)}</div>
-            </div>
-            ${modoBorrar ? `
-              <button type="button" onclick="eliminarCliente('${c.id}')"
-                class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700">
-                Eliminar
-              </button>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
+          ` : ''}
+        </div>
+      `).join('');
     }
 
+    // Solo al tocar un cliente aparece su ficha y tablas
     window.seleccionarCliente = (id) => {
       clienteSeleccionadoId = id;
       renderFicha();
       document.getElementById('fichaCliente').scrollIntoView({ behavior: 'smooth' });
     };
 
-    // Actualizar porcentaje personalizado del cliente seleccionado
     window.guardarPorcentajeCliente = (clienteId) => {
       const input = document.getElementById(`pctCliente_${clienteId}`);
       const val = parseFloat(input.value);
@@ -386,29 +359,89 @@
       if (idx === -1) return;
       lista[idx].porcentaje = val;
       saveClientes(lista);
-      renderLista();
       renderFicha();
     };
 
-    // Marcar / desmarcar pago de interés mensual
-    window.togglePagoInteres = (clienteId, numeroMes, montoUsd) => {
+    window.togglePagoInteresMes = (clienteId, numeroMes, montoDefectoUsd) => {
       const lista = getClientes();
       const idx = lista.findIndex(c => c.id === clienteId);
       if (idx === -1) return;
       const c = lista[idx];
       c.pagosInteres = c.pagosInteres || [];
-      const existe = c.pagosInteres.findIndex(p => p.mes === numeroMes);
+
+      const existe = c.pagosInteres.findIndex(p => p.mes === numeroMes && !p.esAdelantoMultiple);
       if (existe >= 0) {
         c.pagosInteres.splice(existe, 1);
       } else {
-        c.pagosInteres.push({ mes: numeroMes, montoUsd, fecha: new Date().toISOString().slice(0, 10) });
+        const inputMonto = document.getElementById(`intMes_${clienteId}_${numeroMes}`);
+        const montoUsd = parseFloat(inputMonto ? inputMonto.value : montoDefectoUsd) || 0;
+        if (montoUsd <= 0) {
+          alert('Ingresa un monto mayor a 0.');
+          return;
+        }
+        c.pagosInteres.push({
+          mes: numeroMes,
+          mesesCubiertos: 1,
+          montoUsd,
+          fecha: new Date().toISOString().slice(0, 10)
+        });
       }
+
       saveClientes(lista);
-      renderLista();
       renderFicha();
     };
 
-    // Marcar / desmarcar pago de préstamo (abono a capital) con cantidad pagada
+    window.registrarInteresMultiple = (clienteId) => {
+      const lista = getClientes();
+      const idx = lista.findIndex(c => c.id === clienteId);
+      if (idx === -1) return;
+      const c = lista[idx];
+      const est = calcularEstado(c);
+
+      const cantMeses = parseFloat(document.getElementById(`cantMesesInt_${clienteId}`).value) || 0;
+      const montoUsd = parseFloat(document.getElementById(`montoTotalInt_${clienteId}`).value) || 0;
+
+      if (cantMeses <= 0 || montoUsd <= 0) {
+        alert('Indica la cantidad de meses y el monto en dólares.');
+        return;
+      }
+
+      c.pagosInteres = c.pagosInteres || [];
+      c.pagosInteres.push({
+        mes: est.mesesInteresCubiertos + 1,
+        mesesCubiertos: cantMeses,
+        montoUsd,
+        esAdelantoMultiple: true,
+        fecha: new Date().toISOString().slice(0, 10)
+      });
+
+      saveClientes(lista);
+      renderFicha();
+    };
+
+    window.registrarAbonoCapitalLibre = (clienteId) => {
+      const lista = getClientes();
+      const idx = lista.findIndex(c => c.id === clienteId);
+      if (idx === -1) return;
+      const c = lista[idx];
+
+      const montoUsd = parseFloat(document.getElementById(`montoAbonoLibre_${clienteId}`).value) || 0;
+      if (montoUsd <= 0) {
+        alert('Ingresa una cantidad pagada mayor a 0.');
+        return;
+      }
+
+      c.abonosCapital = c.abonosCapital || [];
+      c.abonosCapital.push({
+        mes: c.abonosCapital.length + 1,
+        montoUsd,
+        fecha: new Date().toISOString().slice(0, 10)
+      });
+
+      saveClientes(lista);
+      renderFicha();
+    };
+
     window.togglePagoPrestamo = (clienteId, numeroMes) => {
       const lista = getClientes();
       const idx = lista.findIndex(c => c.id === clienteId);
@@ -420,7 +453,6 @@
       if (existeIdx >= 0) {
         c.abonosCapital.splice(existeIdx, 1);
         saveClientes(lista);
-        renderLista();
         renderFicha();
         return;
       }
@@ -438,50 +470,73 @@
         fecha: new Date().toISOString().slice(0, 10)
       });
       saveClientes(lista);
-      renderLista();
       renderFicha();
+    };
+
+    window.sincronizarMontoInteresMultiple = (clienteId, interesMesUsd) => {
+      const mesesInput = document.getElementById(`cantMesesInt_${clienteId}`);
+      const montoInput = document.getElementById(`montoTotalInt_${clienteId}`);
+      const m = parseFloat(mesesInput.value) || 0;
+      montoInput.value = (m * interesMesUsd).toFixed(2);
     };
 
     function renderFicha() {
       const ficha = document.getElementById('fichaCliente');
+      if (!clienteSeleccionadoId) {
+        ficha.classList.add('hidden');
+        ficha.innerHTML = '';
+        return;
+      }
+
       const c = getClientes().find(item => item.id === clienteSeleccionadoId);
       if (!c) {
         ficha.classList.add('hidden');
+        ficha.innerHTML = '';
         return;
       }
 
       ficha.classList.remove('hidden');
       const est = calcularEstado(c);
       const tasa = getTasa();
-      const totalMesesMostrar = Math.max(1, est.meses);
+      const totalMesesMostrar = Math.max(1, est.mesesTranscurridos, Math.ceil(est.mesesInteresCubiertos));
 
-      // Renglón 1: Mes | Interés | Estado | Control
       let filasInteres = '';
       for (let m = 1; m <= totalMesesMostrar; m++) {
-        const pagoInt = (c.pagosInteres || []).find(p => p.mes === m);
+        const pagoInt = (c.pagosInteres || []).find(p => p.mes === m && !p.esAdelantoMultiple);
+        const cubiertoPorAdelanto = !pagoInt && m <= est.mesesInteresCubiertos;
+        const montoFilaUsd = pagoInt ? pagoInt.montoUsd : est.interesMesUsd;
+
         filasInteres += `
           <tr class="border-t border-stone-100 text-sm">
-            <td class="py-2.5 pr-3 font-semibold text-zinc-800">Mes ${m}</td>
+            <td class="py-2.5 px-3 font-semibold text-zinc-800">Mes ${m}</td>
             <td class="py-2.5 px-3">
-              <span class="font-semibold">${fmtUsd(est.interesMesUsd)}</span>
-              <span class="text-xs text-zinc-500">(${fmtBs(est.interesMesBs)})</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-zinc-500">$</span>
+                <input id="intMes_${c.id}_${m}" type="number" step="0.01" min="0"
+                  value="${Number(montoFilaUsd).toFixed(2)}" ${pagoInt || cubiertoPorAdelanto ? 'disabled' : ''}
+                  class="w-24 px-2 py-1 rounded-lg bg-stone-50 border border-stone-300 text-xs font-bold text-zinc-900 disabled:opacity-60" />
+                <span class="text-xs text-zinc-500">(${fmtBs(montoFilaUsd * tasa)})</span>
+              </div>
             </td>
             <td class="py-2.5 px-3">
               ${pagoInt
                 ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Pagó (${pagoInt.fecha})</span>`
-                : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900">Pendiente</span>`}
+                : cubiertoPorAdelanto
+                  ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Cubierto por adelanto</span>`
+                  : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900">Pendiente</span>`}
             </td>
-            <td class="py-2.5 pl-3 text-right">
-              <button type="button" onclick="togglePagoInteres('${c.id}', ${m}, ${est.interesMesUsd})"
-                class="px-3 py-1 rounded-xl text-xs font-bold ${pagoInt ? 'bg-stone-200 text-zinc-700' : 'bg-emerald-700 text-white hover:bg-emerald-800'}">
-                ${pagoInt ? '✓ Pagado' : 'Marcar Pagó'}
-              </button>
+            <td class="py-2.5 px-3 text-right">
+              ${cubiertoPorAdelanto
+                ? `<span class="text-xs font-semibold text-emerald-700">✓ Incluido</span>`
+                : `<button type="button" onclick="togglePagoInteresMes('${c.id}', ${m}, ${est.interesMesUsd})"
+                    class="px-3 py-1 rounded-xl text-xs font-bold ${pagoInt ? 'bg-stone-200 text-zinc-700' : 'bg-emerald-700 text-white hover:bg-emerald-800'}">
+                    ${pagoInt ? '✓ Pagado' : 'Marcar Pagó'}
+                  </button>`}
             </td>
           </tr>
         `;
       }
 
-      // Renglón 2: Mes | Pago de Préstamo | Estado | Cantidad Pagada (descuenta al préstamo total) | Check Marcar como Pagado
       let filasPrestamo = '';
       for (let m = 1; m <= totalMesesMostrar; m++) {
         const abono = (c.abonosCapital || []).find(p => p.mes === m);
@@ -490,7 +545,7 @@
 
         filasPrestamo += `
           <tr class="border-t border-stone-100 text-sm">
-            <td class="py-2.5 pr-3 font-semibold text-zinc-800">Mes ${m}</td>
+            <td class="py-2.5 px-3 font-semibold text-zinc-800">Mes ${m}</td>
             <td class="py-2.5 px-3">
               <div class="font-semibold text-zinc-900">${abono ? fmtUsd(abono.montoUsd) : fmtUsd(0)}</div>
               <div class="text-xs text-zinc-500">${abono ? fmtBs(abonoBs) : fmtBs(0)}</div>
@@ -504,11 +559,11 @@
               <div class="flex items-center gap-1.5">
                 <span class="text-xs font-bold text-zinc-500">$</span>
                 <input id="abonoMes_${c.id}_${m}" type="number" step="0.01" min="0.01"
-                  value="${valorDefectoUsd}" ${abono ? 'disabled' : ''}
+                  value="${Number(valorDefectoUsd).toFixed(2)}" ${abono ? 'disabled' : ''}
                   class="w-28 px-2.5 py-1 rounded-lg bg-stone-50 border border-stone-300 text-xs font-bold text-zinc-900 disabled:opacity-60" />
               </div>
             </td>
-            <td class="py-2.5 pl-3 text-right">
+            <td class="py-2.5 px-3 text-right">
               <label class="inline-flex items-center gap-2 cursor-pointer select-none">
                 <input type="checkbox" ${abono ? 'checked' : ''}
                   onchange="togglePagoPrestamo('${c.id}', ${m})"
@@ -525,7 +580,7 @@
           <div>
             <h2 class="text-xl font-bold text-zinc-900">${c.nombre}</h2>
             <p class="text-xs text-zinc-500 mt-0.5">
-              Cédula: <strong>${c.cedula || 'N/A'}</strong> • Fecha préstamo: <strong>${c.fechaPrestamo}</strong>
+              Cédula: <strong>${c.cedula || 'N/A'}</strong> • Fecha préstamo: <strong>${c.fechaPrestamo}</strong> • Meses cubiertos interés: <strong>${est.mesesInteresCubiertos}</strong>
             </p>
           </div>
 
@@ -551,7 +606,6 @@
           ${c.descripcion || 'Sin descripción registrada.'}
         </p>
 
-        <!-- 4 RESÚMENES PRINCIPALES -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/70">
             <div class="text-xs text-zinc-500">Capital de Préstamo</div>
@@ -575,7 +629,45 @@
           </div>
         </div>
 
-        <!-- RENGLÓN 1: INTERESES MENSUALES -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 bg-stone-50 p-4 rounded-2xl border border-stone-200">
+          <div class="space-y-2">
+            <div class="text-xs font-bold uppercase text-amber-900">Pagar Varios Meses de Interés (Adelantado o Atrasado)</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1">
+                <span class="text-xs text-zinc-600">Meses:</span>
+                <input id="cantMesesInt_${c.id}" type="number" step="0.5" min="0.5" value="2"
+                  oninput="sincronizarMontoInteresMultiple('${c.id}', ${est.interesMesUsd})"
+                  class="w-20 px-2.5 py-1.5 rounded-xl bg-white border border-stone-300 text-xs font-bold" />
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-xs text-zinc-600">$</span>
+                <input id="montoTotalInt_${c.id}" type="number" step="0.01" min="0.01"
+                  value="${(est.interesMesUsd * 2).toFixed(2)}"
+                  class="w-28 px-2.5 py-1.5 rounded-xl bg-white border border-stone-300 text-xs font-bold" />
+              </div>
+              <button type="button" onclick="registrarInteresMultiple('${c.id}')"
+                class="px-3.5 py-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold">
+                Registrar Interés
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-bold uppercase text-emerald-900">Abonar Monto Directo al Préstamo (Descuenta Capital)</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1">
+                <span class="text-xs text-zinc-600">$</span>
+                <input id="montoAbonoLibre_${c.id}" type="number" step="0.01" min="0.01" placeholder="Ej. 150.00"
+                  class="w-32 px-2.5 py-1.5 rounded-xl bg-white border border-stone-300 text-xs font-bold" />
+              </div>
+              <button type="button" onclick="registrarAbonoCapitalLibre('${c.id}')"
+                class="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
+                Descontar Préstamo
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div class="space-y-2">
           <h3 class="text-sm font-bold uppercase tracking-wide text-zinc-700">Control de Interés Mensual (${est.pct}%)</h3>
           <div class="overflow-x-auto border border-stone-200 rounded-xl">
@@ -593,7 +685,6 @@
           </div>
         </div>
 
-        <!-- RENGLÓN 2: PAGO DE PRÉSTAMO (ABONO A CAPITAL) -->
         <div class="space-y-2">
           <h3 class="text-sm font-bold uppercase tracking-wide text-zinc-700">Pago de Préstamo (Descuento a Capital)</h3>
           <div class="overflow-x-auto border border-stone-200 rounded-xl">
