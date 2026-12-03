@@ -71,7 +71,7 @@
     </div>
 
     <div class="pt-4 border-t border-stone-100 text-xs text-zinc-500 space-y-1">
-      <div>Interés mensual: <strong id="interesSidebar" class="text-zinc-800">7% acumulable</strong></div>
+      <div>Interés base: <strong id="interesSidebar" class="text-zinc-800">7% mensual</strong></div>
       <div>Tasa activa: <strong id="tasaSidebar" class="text-emerald-700">Bs. 0,00 / $</strong></div>
     </div>
   </aside>
@@ -98,12 +98,12 @@
           <div id="kpiPrestadoBs" class="text-xs text-zinc-500 mt-0.5">Bs. 0,00</div>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-emerald-200/80 shadow-xs">
-          <div class="text-xs font-semibold text-emerald-700">Total Recuperado</div>
+          <div class="text-xs font-semibold text-emerald-700">Total Abonado</div>
           <div id="kpiRecuperadoUsd" class="text-xl font-bold text-emerald-700 mt-1">$0.00</div>
           <div id="kpiRecuperadoBs" class="text-xs text-zinc-500 mt-0.5">Bs. 0,00</div>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-amber-200/80 shadow-xs">
-          <div class="text-xs font-semibold text-amber-800">Deuda + Interés Mensual</div>
+          <div class="text-xs font-semibold text-amber-800">Saldo Pendiente</div>
           <div id="kpiPendienteUsd" class="text-xl font-bold text-amber-700 mt-1">$0.00</div>
           <div id="kpiPendienteBs" class="text-xs text-zinc-500 mt-0.5">Bs. 0,00</div>
         </div>
@@ -171,20 +171,27 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 3: AJUSTES, PORCENTAJE, USUARIOS Y SUPABASE -->
+    <!-- SECCIÓN 3: AJUSTES, PORCENTAJE PERSONALIZADO, USUARIOS Y SUPABASE -->
     <section id="sec-ajustes" class="hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-xs space-y-5">
-          <h2 class="text-lg font-bold text-zinc-900">Porcentaje, Usuarios y Seguridad</h2>
+          <h2 class="text-lg font-bold text-zinc-900">Porcentaje Personalizado, Usuarios y Seguridad</h2>
 
           <div class="space-y-2">
-            <label class="block text-xs font-bold uppercase text-zinc-500">Porcentaje de Interés Mensual (%)</label>
-            <div class="flex gap-2">
+            <label class="block text-xs font-bold uppercase text-zinc-500">Porcentaje de Préstamo Personalizado Base (%)</label>
+            <p class="text-xs text-zinc-500">
+              Define el porcentaje por defecto para nuevos préstamos y/o aplícalo también a todos los clientes existentes.
+            </p>
+            <div class="flex flex-wrap gap-2">
               <input id="inputInteresMensual" type="number" step="0.1" min="0" max="100"
-                class="w-36 px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-300 text-sm font-semibold" />
+                class="w-32 px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-300 text-sm font-semibold" />
               <button id="btnGuardarInteres" type="button"
                 class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">
                 Guardar %
+              </button>
+              <button id="btnAplicarATodos" type="button"
+                class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold">
+                Aplicar a todos los clientes
               </button>
             </div>
           </div>
@@ -301,9 +308,14 @@
       return isNaN(t) || t <= 0 ? 50 : t;
     };
 
-    const getInteresPct = () => {
+    const getInteresBasePct = () => {
       const n = parseFloat(localStorage.getItem(KEYS.INTERES));
       return isNaN(n) || n < 0 ? 7 : n;
+    };
+
+    const getInteresClientePct = (cliente) => {
+      const p = parseFloat(cliente.porcentaje);
+      return !isNaN(p) && p >= 0 ? p : getInteresBasePct();
     };
 
     const fmtBs = (n) => `Bs. ${Number(n || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -322,32 +334,32 @@
       const tasa = getTasa();
       const capitalUsd = parseFloat(cliente.montoUsd) || ((parseFloat(cliente.montoBs) || 0) / tasa);
       const meses = calcularMesesTranscurridos(cliente.fechaPrestamo);
-      const factor = getInteresPct() / 100;
-      const interesUsd = capitalUsd * factor * meses;
-      const totalUsd = capitalUsd + interesUsd;
-      const pagadoUsd = Array.isArray(cliente.pagos)
-        ? cliente.pagos.reduce((acc, p) => {
-            const pUsd = parseFloat(p.montoUsd);
-            if (!isNaN(pUsd)) return acc + pUsd;
-            return acc + ((parseFloat(p.montoBs) || 0) / tasa);
-          }, 0)
-        : 0;
-      const pendienteUsd = Math.max(0, totalUsd - pagadoUsd);
+      const factor = getInteresClientePct(cliente) / 100;
+
+      const interesAcumuladoUsd = capitalUsd * factor * meses;
+      const abonoCapitalUsd = (cliente.abonosCapital || []).reduce((acc, p) => acc + (parseFloat(p.montoUsd) || 0), 0);
+      const interesPagadoUsd = (cliente.pagosInteres || []).reduce((acc, p) => acc + (parseFloat(p.montoUsd) || 0), 0);
+
+      const capitalRestanteUsd = Math.max(0, capitalUsd - abonoCapitalUsd);
+      const interesPendienteUsd = Math.max(0, interesAcumuladoUsd - interesPagadoUsd);
+      const totalAbonadoUsd = abonoCapitalUsd + interesPagadoUsd;
+      const pendienteUsd = capitalRestanteUsd + interesPendienteUsd;
+
       return {
         capitalUsd,
-        pagadoUsd,
+        totalAbonadoUsd,
         pendienteUsd,
         capitalBs: capitalUsd * tasa,
-        pagadoBs: pagadoUsd * tasa,
+        totalAbonadoBs: totalAbonadoUsd * tasa,
         pendienteBs: pendienteUsd * tasa
       };
     }
 
     function actualizarConfigUI() {
       const tasa = getTasa();
-      const pct = getInteresPct();
+      const pct = getInteresBasePct();
       document.getElementById('tasaSidebar').textContent = `${fmtBs(tasa)} / $`;
-      document.getElementById('interesSidebar').textContent = `${pct}% acumulable`;
+      document.getElementById('interesSidebar').textContent = `${pct}% mensual`;
       document.getElementById('inputTasaDia').value = tasa;
       document.getElementById('inputInteresMensual').value = pct;
     }
@@ -359,7 +371,7 @@
       chartInstance = new Chart(ctx, {
         type: 'doughnut',
         data: {
-          labels: ['Capital Prestado ($)', 'Recuperado ($)', 'Pendiente ($)'],
+          labels: ['Capital Prestado ($)', 'Total Abonado ($)', 'Saldo Pendiente ($)'],
           datasets: [{
             data: [prestadoUsd, recuperadoUsd, pendienteUsd],
             backgroundColor: ['#18181b', '#047857', '#d97706'],
@@ -465,7 +477,6 @@
         : '<div class="py-2 px-2 text-xs text-zinc-400">Sin coincidencias.</div>';
     });
 
-    // Tasa anclada en tiempo real a la calculadora y al sistema
     const inputTasaDia = document.getElementById('inputTasaDia');
     const calcBs = document.getElementById('calcBs');
     const calcUsd = document.getElementById('calcUsd');
@@ -491,7 +502,6 @@
       calcBs.value = (val * getTasa()).toFixed(2);
     });
 
-    // Guardar porcentaje de interés mensual
     document.getElementById('btnGuardarInteres').addEventListener('click', () => {
       const pct = parseFloat(document.getElementById('inputInteresMensual').value);
       if (isNaN(pct) || pct < 0) {
@@ -501,7 +511,21 @@
       localStorage.setItem(KEYS.INTERES, String(pct));
       actualizarConfigUI();
       renderTodo();
-      alert(`Porcentaje mensual actualizado a ${pct}%.`);
+      alert(`Porcentaje base actualizado a ${pct}%.`);
+    });
+
+    document.getElementById('btnAplicarATodos').addEventListener('click', () => {
+      const pct = parseFloat(document.getElementById('inputInteresMensual').value);
+      if (isNaN(pct) || pct < 0) return;
+      localStorage.setItem(KEYS.INTERES, String(pct));
+      const clientes = JSON.parse(localStorage.getItem(KEYS.CLIENTES) || '[]').map(c => ({
+        ...c,
+        porcentaje: pct
+      }));
+      localStorage.setItem(KEYS.CLIENTES, JSON.stringify(clientes));
+      actualizarConfigUI();
+      renderTodo();
+      alert(`Se aplicó ${pct}% a todos los clientes registrados.`);
     });
 
     document.getElementById('inputCodigoMaestro').value = localStorage.getItem(KEYS.CODIGO_MAESTRO) || 'ADMIN2026';
@@ -568,10 +592,10 @@
       clientes.forEach(c => {
         const r = calcularResumenCliente(c);
         totalPrestadoUsd += r.capitalUsd;
-        totalRecuperadoUsd += r.pagadoUsd;
+        totalRecuperadoUsd += r.totalAbonadoUsd;
         totalPendienteUsd += r.pendienteUsd;
         totalPrestadoBs += r.capitalBs;
-        totalRecuperadoBs += r.pagadoBs;
+        totalRecuperadoBs += r.totalAbonadoBs;
         totalPendienteBs += r.pendienteBs;
       });
 
