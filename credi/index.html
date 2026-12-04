@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CrediGestión — Acceso (v2)</title>
-  <script src="https://cdn.tailwindcss.com?v=20261204-2"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-[#05070c] text-slate-100 min-h-screen flex items-center justify-center p-4 selection:bg-sky-500/30 selection:text-sky-200">
   <div class="w-full max-w-md bg-[#0b1324] rounded-2xl border border-blue-900/70 shadow-2xl p-6 space-y-5">
@@ -134,7 +134,7 @@
   </div>
 
   <script>
-    const BUILD_TAG = 'v20261204-2';
+    const BUILD_TAG = 'v20261204-3';
     const SUPABASE_URL_FIJA = 'https://grntdobifgmhxmstejik.supabase.co';
     const SUPABASE_KEY_FIJA = '';
 
@@ -184,9 +184,7 @@
       if (!url || !key) {
         throw new Error('Falta la Publishable key (sb_publishable_...) en SUPABASE_KEY_FIJA o en Ajustes.');
       }
-      const sep = query.includes('?') ? '&' : '?';
-      const fullQuery = method === 'GET' ? `${query}${sep}_v=${BUILD_TAG}` : query;
-      const resp = await fetch(`${url}/rest/v1/${tabla}${fullQuery}`, {
+      const resp = await fetch(`${url}/rest/v1/${tabla}${query}`, {
         method,
         cache: 'no-store',
         headers: {
