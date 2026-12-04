@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CrediGestión — Panel Principal (v2)</title>
-  <script src="https://cdn.tailwindcss.com?v=20261204-2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js?v=20261204-2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js?v=20261204-2"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <style>
     body.tema-claro {
       background-color: #f5f5f4;
@@ -137,7 +137,7 @@
         📁 Datos de Cliente
       </button>
 
-      <a id="linkGestionClientes" href="cliente.html?v=20261204-2"
+      <a id="linkGestionClientes" href="cliente.html?v=20261204-3"
         class="block w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold opacity-85 hover:opacity-100">
         ➕ Gestión de Clientes
       </a>
@@ -496,7 +496,7 @@
   </main>
 
   <script>
-    const BUILD_TAG = 'v20261204-2';
+    const BUILD_TAG = 'v20261204-3';
     const SUPABASE_URL_FIJA = 'https://grntdobifgmhxmstejik.supabase.co';
     const SUPABASE_KEY_FIJA = '';
 
@@ -583,9 +583,7 @@
       if (!url || !key) {
         throw new Error('Configura tu URL y Publishable key (sb_publishable_...) en Ajustes.');
       }
-      const sep = query.includes('?') ? '&' : '?';
-      const fullQuery = method === 'GET' ? `${query}${sep}_v=${BUILD_TAG}` : query;
-      const resp = await fetch(`${url}/rest/v1/${tabla}${fullQuery}`, {
+      const resp = await fetch(`${url}/rest/v1/${tabla}${query}`, {
         method,
         cache: 'no-store',
         headers: {
