@@ -35,10 +35,8 @@
     </div>
   </header>
 
-  <!-- Overlay para cerrar el panel al tocar fuera -->
   <div id="overlayMenu" class="fixed inset-0 bg-zinc-900/40 z-30 hidden"></div>
 
-  <!-- Menú Lateral Desplegable (oculto por defecto hasta tocar ☰) -->
   <aside id="sidebar"
     class="fixed inset-y-0 left-0 z-40 w-72 bg-white border-r border-stone-200 transform -translate-x-full transition-transform duration-200 flex flex-col justify-between p-4 shadow-xl">
     <div class="space-y-2">
@@ -82,7 +80,6 @@
     </div>
   </aside>
 
-  <!-- Contenido Principal -->
   <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-6">
 
     <!-- SECCIÓN 1: ESTADÍSTICAS -->
@@ -140,7 +137,7 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 2: DATOS DE CLIENTE (HISTORIAL POR MES, DESCARGA EN PDF Y ENVÍO) -->
+    <!-- SECCIÓN 2: DATOS DE CLIENTE -->
     <section id="sec-datos-cliente" class="hidden space-y-6">
       <div class="bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -176,7 +173,7 @@
       <div id="detalleDatosCliente" class="hidden bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs space-y-6"></div>
     </section>
 
-    <!-- SECCIÓN 3: CALCULADORA BOLÍVARES <-> DÓLARES CON ALCAMBIO -->
+    <!-- SECCIÓN 3: CALCULADORA -->
     <section id="sec-calculadora" class="hidden space-y-6">
       <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-xs max-w-2xl">
         <h2 class="text-lg font-bold text-zinc-900 mb-1">Calculadora Bolívares ↔ Dólares</h2>
@@ -213,7 +210,7 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 4: AJUSTES, PORCENTAJE PERSONALIZADO, RESPALDO, USUARIOS Y SUPABASE -->
+    <!-- SECCIÓN 4: AJUSTES Y SUPABASE -->
     <section id="sec-ajustes" class="hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-xs space-y-5">
@@ -287,22 +284,28 @@
         <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-xs space-y-4">
           <h2 class="text-lg font-bold text-zinc-900">Conexión con Supabase</h2>
           <p class="text-xs text-zinc-500">
-            Guarda aquí la URL y Anon Key de tu proyecto Supabase para sincronizar usuarios, tasa y clientes.
+            Usa la <strong>Project URL</strong> y la <strong>Publishable key</strong> de tu proyecto Supabase para sincronizar usuarios, tasa y clientes entre dispositivos.
           </p>
           <div>
-            <label class="block text-xs font-semibold uppercase text-zinc-500 mb-1">Supabase URL</label>
+            <label class="block text-xs font-semibold uppercase text-zinc-500 mb-1">Supabase Project URL</label>
             <input id="sbUrl" type="text" placeholder="https://tu-proyecto.supabase.co"
               class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-300 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold uppercase text-zinc-500 mb-1">Supabase Anon Key</label>
-            <input id="sbKey" type="password" placeholder="eyJhbGciOi..."
+            <label class="block text-xs font-semibold uppercase text-zinc-500 mb-1">Supabase Publishable Key</label>
+            <input id="sbKey" type="password" placeholder="sb_publishable_..."
               class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-300 text-sm" />
           </div>
-          <button id="btnGuardarSupabase" type="button"
-            class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">
-            Guardar Configuración Supabase
-          </button>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnGuardarSupabase" type="button"
+              class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">
+              Guardar y Sincronizar
+            </button>
+            <button id="btnSubirLocalASupabase" type="button"
+              class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-300 text-zinc-800 text-sm font-semibold">
+              Subir Datos Locales a Supabase
+            </button>
+          </div>
           <div id="estadoSupabase" class="text-xs font-medium text-zinc-500"></div>
         </div>
       </div>
@@ -321,8 +324,8 @@
     };
 
     const sesion = localStorage.getItem(KEYS.SESION_ACTIVA);
-    const usuarios = JSON.parse(localStorage.getItem(KEYS.USUARIOS) || '[]');
-    if (!sesion || !usuarios.some(u => u.usuario === sesion)) {
+    const usuariosLocal = JSON.parse(localStorage.getItem(KEYS.USUARIOS) || '[]');
+    if (!sesion || !usuariosLocal.some(u => u.usuario === sesion)) {
       window.location.href = 'index.html';
     }
 
@@ -331,6 +334,124 @@
       localStorage.removeItem(KEYS.SESION_ACTIVA);
       window.location.href = 'index.html';
     });
+
+    // Cliente REST ligero para Supabase
+    function getSbCfg() {
+      return JSON.parse(localStorage.getItem(KEYS.SUPABASE_CFG) || '{}');
+    }
+
+    function tieneSupabase() {
+      const cfg = getSbCfg();
+      return Boolean(cfg.url && cfg.key);
+    }
+
+    async function sbRequest(tabla, { method = 'GET', query = '', body = null } = {}) {
+      const cfg = getSbCfg();
+      if (!cfg.url || !cfg.key) return null;
+      const baseUrl = cfg.url.replace(/\/+$/, '');
+      const url = `${baseUrl}/rest/v1/${tabla}${query}`;
+      const headers = {
+        'apikey': cfg.key,
+        'Authorization': `Bearer ${cfg.key}`,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation,resolution=merge-duplicates'
+      };
+      const resp = await fetch(url, {
+        method,
+        headers,
+        body: body ? JSON.stringify(body) : null
+      });
+      if (!resp.ok) {
+        throw new Error(`Supabase ${tabla} (${resp.status})`);
+      }
+      const txt = await resp.text();
+      return txt ? JSON.parse(txt) : [];
+    }
+
+    function mapClienteToRow(c) {
+      return {
+        id: c.id,
+        nombre: c.nombre,
+        cedula: c.cedula || '',
+        fecha_prestamo: c.fechaPrestamo,
+        monto_usd: Number(c.montoUsd) || 0,
+        monto_bs: Number(c.montoBs) || 0,
+        porcentaje: Number(c.porcentaje) || 7,
+        descripcion: c.descripcion || '',
+        pagos_interes: c.pagosInteres || [],
+        abonos_capital: c.abonosCapital || [],
+        actualizado_en: new Date().toISOString()
+      };
+    }
+
+    function mapRowToCliente(r) {
+      return {
+        id: r.id,
+        nombre: r.nombre,
+        cedula: r.cedula || '',
+        fechaPrestamo: r.fecha_prestamo,
+        montoUsd: Number(r.monto_usd) || 0,
+        montoBs: Number(r.monto_bs) || 0,
+        porcentaje: Number(r.porcentaje) || 7,
+        descripcion: r.descripcion || '',
+        pagosInteres: Array.isArray(r.pagos_interes) ? r.pagos_interes : [],
+        abonosCapital: Array.isArray(r.abonos_capital) ? r.abonos_capital : []
+      };
+    }
+
+    async function guardarConfigSupabase() {
+      if (!tieneSupabase()) return;
+      await sbRequest('configuracion?on_conflict=id', {
+        method: 'POST',
+        body: [{
+          id: 'global',
+          tasa: getTasa(),
+          interes_mensual: getInteresBasePct(),
+          codigo_maestro: localStorage.getItem(KEYS.CODIGO_MAESTRO) || 'ADMIN2026',
+          actualizado_en: new Date().toISOString()
+        }]
+      });
+    }
+
+    async function guardarClienteSupabase(cliente) {
+      if (!tieneSupabase()) return;
+      await sbRequest('clientes?on_conflict=id', {
+        method: 'POST',
+        body: [mapClienteToRow(cliente)]
+      });
+    }
+
+    async function sincronizarDesdeSupabase() {
+      const estadoEl = document.getElementById('estadoSupabase');
+      if (!tieneSupabase()) {
+        estadoEl.textContent = 'Modo local activo (agrega URL y Publishable key para sincronizar en la nube).';
+        return;
+      }
+      try {
+        const [cfgRows, usrRows, cliRows] = await Promise.all([
+          sbRequest('configuracion', { query: '?id=eq.global&select=*' }),
+          sbRequest('usuarios', { query: '?select=usuario,clave,palabra,rol,creado_en' }),
+          sbRequest('clientes', { query: '?select=*&order=creado_en.desc' })
+        ]);
+
+        if (cfgRows && cfgRows[0]) {
+          if (cfgRows[0].tasa) localStorage.setItem(KEYS.TASA, String(cfgRows[0].tasa));
+          if (cfgRows[0].interes_mensual !== undefined) localStorage.setItem(KEYS.INTERES, String(cfgRows[0].interes_mensual));
+          if (cfgRows[0].codigo_maestro) localStorage.setItem(KEYS.CODIGO_MAESTRO, String(cfgRows[0].codigo_maestro));
+        }
+        if (Array.isArray(usrRows) && usrRows.length > 0) {
+          localStorage.setItem(KEYS.USUARIOS, JSON.stringify(usrRows));
+        }
+        if (Array.isArray(cliRows)) {
+          localStorage.setItem(KEYS.CLIENTES, JSON.stringify(cliRows.map(mapRowToCliente)));
+        }
+
+        estadoEl.textContent = `Sincronizado con Supabase (${getSbCfg().url}).`;
+      } catch (err) {
+        console.error(err);
+        estadoEl.textContent = 'Sin conexión con Supabase; mostrando respaldo local.';
+      }
+    }
 
     const sidebar = document.getElementById('sidebar');
     const overlayMenu = document.getElementById('overlayMenu');
@@ -441,6 +562,7 @@
       document.getElementById('interesSidebar').textContent = `${pct}% mensual`;
       document.getElementById('inputTasaDia').value = tasa;
       document.getElementById('inputInteresMensual').value = pct;
+      document.getElementById('inputCodigoMaestro').value = localStorage.getItem(KEYS.CODIGO_MAESTRO) || 'ADMIN2026';
     }
 
     let chartInstance = null;
@@ -510,7 +632,6 @@
       `).join('');
     }
 
-    // SECCIÓN DATOS DE CLIENTE + DESCARGA EN PDF
     let clienteActualDatosId = null;
 
     function poblarSelectClientes() {
@@ -785,13 +906,14 @@
     const calcUsd = document.getElementById('calcUsd');
 
     ['input', 'change'].forEach((ev) => {
-      inputTasaDia.addEventListener(ev, (e) => {
+      inputTasaDia.addEventListener(ev, async (e) => {
         const val = parseFloat(e.target.value);
         if (!isNaN(val) && val > 0) {
           localStorage.setItem(KEYS.TASA, String(val));
           document.getElementById('tasaSidebar').textContent = `${fmtBs(val)} / $`;
           if (calcUsd.value) calcBs.value = ((parseFloat(calcUsd.value) || 0) * val).toFixed(2);
           renderTodo();
+          await guardarConfigSupabase();
         }
       });
     });
@@ -805,7 +927,7 @@
       calcBs.value = (val * getTasa()).toFixed(2);
     });
 
-    document.getElementById('btnGuardarInteres').addEventListener('click', () => {
+    document.getElementById('btnGuardarInteres').addEventListener('click', async () => {
       const pct = parseFloat(document.getElementById('inputInteresMensual').value);
       if (isNaN(pct) || pct < 0) {
         alert('Ingresa un porcentaje válido.');
@@ -814,10 +936,11 @@
       localStorage.setItem(KEYS.INTERES, String(pct));
       actualizarConfigUI();
       renderTodo();
+      await guardarConfigSupabase();
       alert(`Porcentaje base actualizado a ${pct}%.`);
     });
 
-    document.getElementById('btnAplicarATodos').addEventListener('click', () => {
+    document.getElementById('btnAplicarATodos').addEventListener('click', async () => {
       const pct = parseFloat(document.getElementById('inputInteresMensual').value);
       if (isNaN(pct) || pct < 0) return;
       localStorage.setItem(KEYS.INTERES, String(pct));
@@ -828,6 +951,13 @@
       localStorage.setItem(KEYS.CLIENTES, JSON.stringify(clientes));
       actualizarConfigUI();
       renderTodo();
+      await guardarConfigSupabase();
+      if (tieneSupabase() && clientes.length > 0) {
+        await sbRequest('clientes?on_conflict=id', {
+          method: 'POST',
+          body: clientes.map(mapClienteToRow)
+        });
+      }
       alert(`Se aplicó ${pct}% a todos los clientes registrados.`);
     });
 
@@ -851,18 +981,25 @@
       descargarBlob(JSON.stringify(respaldo, null, 2), `respaldo_credigestion_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
     });
 
-    document.getElementById('inputImportarJson').addEventListener('change', (e) => {
+    document.getElementById('inputImportarJson').addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         try {
           const data = JSON.parse(reader.result);
           if (Array.isArray(data.clientes)) {
             localStorage.setItem(KEYS.CLIENTES, JSON.stringify(data.clientes));
+            if (tieneSupabase() && data.clientes.length > 0) {
+              await sbRequest('clientes?on_conflict=id', {
+                method: 'POST',
+                body: data.clientes.map(mapClienteToRow)
+              });
+            }
           }
           if (data.tasa) localStorage.setItem(KEYS.TASA, String(data.tasa));
           if (data.interes !== undefined) localStorage.setItem(KEYS.INTERES, String(data.interes));
+          await guardarConfigSupabase();
           actualizarConfigUI();
           poblarSelectClientes();
           renderTodo();
@@ -874,11 +1011,11 @@
       reader.readAsText(file);
     });
 
-    document.getElementById('inputCodigoMaestro').value = localStorage.getItem(KEYS.CODIGO_MAESTRO) || 'ADMIN2026';
-    document.getElementById('btnGuardarCodigoMaestro').addEventListener('click', () => {
+    document.getElementById('btnGuardarCodigoMaestro').addEventListener('click', async () => {
       const val = document.getElementById('inputCodigoMaestro').value.trim();
       if (!val) return;
       localStorage.setItem(KEYS.CODIGO_MAESTRO, val);
+      await guardarConfigSupabase();
       alert('Código Maestro actualizado.');
     });
 
@@ -893,7 +1030,7 @@
       `).join('');
     }
 
-    document.getElementById('formNuevoUsuarioInterno').addEventListener('submit', (e) => {
+    document.getElementById('formNuevoUsuarioInterno').addEventListener('submit', async (e) => {
       e.preventDefault();
       const usuario = document.getElementById('nuevoUserNombre').value.trim().toLowerCase();
       const clave = document.getElementById('nuevoUserClave').value;
@@ -903,26 +1040,71 @@
         alert('Ese usuario ya existe.');
         return;
       }
-      all.push({ usuario, clave, palabra, rol: 'operador', creadoEn: new Date().toISOString() });
+      const nuevoUsr = { usuario, clave, palabra, rol: 'operador', creadoEn: new Date().toISOString() };
+      all.push(nuevoUsr);
       localStorage.setItem(KEYS.USUARIOS, JSON.stringify(all));
+      if (tieneSupabase()) {
+        try {
+          await sbRequest('usuarios?on_conflict=usuario', {
+            method: 'POST',
+            body: [{ usuario, clave, palabra, rol: 'operador' }]
+          });
+        } catch (err) {
+          console.error(err);
+        }
+      }
       e.target.reset();
       renderUsuarios();
       alert('Usuario creado correctamente.');
     });
 
-    const sbCfg = JSON.parse(localStorage.getItem(KEYS.SUPABASE_CFG) || '{}');
+    const sbCfg = getSbCfg();
     if (sbCfg.url) document.getElementById('sbUrl').value = sbCfg.url;
     if (sbCfg.key) document.getElementById('sbKey').value = sbCfg.key;
-    if (sbCfg.url && sbCfg.key) {
-      document.getElementById('estadoSupabase').textContent = `Configurado: ${sbCfg.url}`;
-    }
 
-    document.getElementById('btnGuardarSupabase').addEventListener('click', () => {
+    document.getElementById('btnGuardarSupabase').addEventListener('click', async () => {
       const url = document.getElementById('sbUrl').value.trim();
       const key = document.getElementById('sbKey').value.trim();
       localStorage.setItem(KEYS.SUPABASE_CFG, JSON.stringify({ url, key }));
-      document.getElementById('estadoSupabase').textContent = url && key ? `Configurado: ${url}` : 'Configuración guardada.';
-      alert('Credenciales de Supabase guardadas.');
+      await sincronizarDesdeSupabase();
+      actualizarConfigUI();
+      renderUsuarios();
+      renderTodo();
+      alert('Configuración guardada y sincronizada.');
+    });
+
+    document.getElementById('btnSubirLocalASupabase').addEventListener('click', async () => {
+      if (!tieneSupabase()) {
+        alert('Primero guarda la Project URL y la Publishable key.');
+        return;
+      }
+      try {
+        await guardarConfigSupabase();
+        const clientes = JSON.parse(localStorage.getItem(KEYS.CLIENTES) || '[]');
+        if (clientes.length > 0) {
+          await sbRequest('clientes?on_conflict=id', {
+            method: 'POST',
+            body: clientes.map(mapClienteToRow)
+          });
+        }
+        const usrs = JSON.parse(localStorage.getItem(KEYS.USUARIOS) || '[]');
+        if (usrs.length > 0) {
+          await sbRequest('usuarios?on_conflict=usuario', {
+            method: 'POST',
+            body: usrs.map(u => ({
+              usuario: u.usuario,
+              clave: u.clave,
+              palabra: u.palabra,
+              rol: u.rol || 'operador'
+            }))
+          });
+        }
+        await sincronizarDesdeSupabase();
+        renderTodo();
+        alert('Datos locales subidos a Supabase correctamente.');
+      } catch (err) {
+        alert('Error al subir a Supabase. Revisa la URL, la Publishable key y las tablas.');
+      }
     });
 
     function renderTodo() {
@@ -959,10 +1141,15 @@
       renderDatosCliente();
     }
 
-    actualizarConfigUI();
-    renderUsuarios();
-    renderTodo();
+    (async () => {
+      actualizarConfigUI();
+      renderUsuarios();
+      renderTodo();
+      await sincronizarDesdeSupabase();
+      actualizarConfigUI();
+      renderUsuarios();
+      renderTodo();
+    })();
   </script>
 </body>
 </html>
-
