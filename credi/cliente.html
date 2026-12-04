@@ -197,6 +197,10 @@
     const TEMA_LOCAL_KEY = 'credigestion_tema_v1';
     const LOGO_LOCAL_KEY = 'credigestion_logo_v1';
 
+    function limpiarUrl(u) {
+      return String(u || '').trim().replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
+    }
+
     let estadoClientes = {
       tasa: 50,
       interesMensual: 7,
@@ -233,7 +237,7 @@
 
     function getSbCreds() {
       const saved = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
-      const url = (SUPABASE_URL_FIJA || saved.url || '').replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
+      const url = limpiarUrl(saved.url || SUPABASE_URL_FIJA);
       const key = (SUPABASE_KEY_FIJA || saved.key || '').trim();
       return { url, key };
     }
