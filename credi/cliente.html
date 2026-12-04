@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CrediGestión — Clientes (v2)</title>
-  <script src="https://cdn.tailwindcss.com?v=20261204-2"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body.tema-claro {
       background-color: #f5f5f4;
@@ -74,7 +74,7 @@
   <header class="barra-superior border-b sticky top-0 z-20 shadow-sm">
     <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-3">
-        <a id="linkVolverPanel" href="cuerpo.html?v=20261204-2" class="px-3 py-1.5 rounded-xl bg-zinc-700 hover:bg-zinc-600 text-xs font-bold text-white border border-zinc-600">
+        <a id="linkVolverPanel" href="cuerpo.html?v=20261204-3" class="px-3 py-1.5 rounded-xl bg-zinc-700 hover:bg-zinc-600 text-xs font-bold text-white border border-zinc-600">
           ← Panel
         </a>
         <div class="w-8 h-8 rounded-xl bg-zinc-700 border border-zinc-600 flex items-center justify-center overflow-hidden shrink-0">
@@ -188,7 +188,7 @@
   </main>
 
   <script>
-    const BUILD_TAG = 'v20261204-2';
+    const BUILD_TAG = 'v20261204-3';
     const SUPABASE_URL_FIJA = 'https://grntdobifgmhxmstejik.supabase.co';
     const SUPABASE_KEY_FIJA = '';
 
@@ -247,9 +247,7 @@
       if (!url || !key) {
         throw new Error('Falta la Publishable key (sb_publishable_...) en SUPABASE_KEY_FIJA o en Ajustes.');
       }
-      const sep = query.includes('?') ? '&' : '?';
-      const fullQuery = method === 'GET' ? `${query}${sep}_v=${BUILD_TAG}` : query;
-      const resp = await fetch(`${url}/rest/v1/${tabla}${fullQuery}`, {
+      const resp = await fetch(`${url}/rest/v1/${tabla}${query}`, {
         method,
         cache: 'no-store',
         headers: {
