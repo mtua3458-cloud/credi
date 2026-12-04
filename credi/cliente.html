@@ -5,90 +5,155 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CrediGestión — Clientes</title>
   <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-stone-100 text-zinc-800 min-h-screen">
+  <style>
+    body.tema-claro {
+      background-color: #f5f5f4;
+      color: #27272a;
+    }
+    body.tema-claro .barra-superior {
+      background-color: #27272a;
+      border-color: #3f3f46;
+      color: #f4f4f5;
+    }
+    body.tema-claro .panel-tarjeta {
+      background-color: #ffffff;
+      border-color: #e7e5e4;
+      color: #27272a;
+    }
+    body.tema-claro .texto-titulo {
+      color: #18181b;
+    }
+    body.tema-claro .campo-entrada {
+      background-color: #fafaf9;
+      border-color: #d6d3d1;
+      color: #18181b;
+    }
 
-  <header class="bg-white border-b border-stone-200 sticky top-0 z-20 shadow-xs">
-    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+    body.tema-oscuro {
+      background-color: #05070c;
+      color: #e2e8f0;
+    }
+    body.tema-oscuro .barra-superior {
+      background-color: #070c16;
+      border-color: #172544;
+      color: #f8fafc;
+    }
+    body.tema-oscuro .panel-tarjeta {
+      background-color: #0b1324;
+      border-color: #17294b;
+      color: #e2e8f0;
+    }
+    body.tema-oscuro .texto-titulo {
+      color: #f8fafc;
+    }
+    body.tema-oscuro .texto-suave {
+      color: #94a3b8;
+    }
+    body.tema-oscuro .campo-entrada {
+      background-color: #060b14;
+      border-color: #1d325a;
+      color: #f8fafc;
+    }
+    body.tema-oscuro .sub-cuadro {
+      background-color: #08101f !important;
+      border-color: #192d52 !important;
+      color: #e2e8f0 !important;
+    }
+    body.tema-oscuro .tabla-cabecera {
+      background-color: #091224 !important;
+      border-color: #192d52 !important;
+      color: #93c5fd !important;
+    }
+    body.tema-oscuro .fila-dividida {
+      border-color: #13223e !important;
+    }
+  </style>
+</head>
+<body class="tema-claro min-h-screen transition-colors duration-200">
+
+  <header class="barra-superior border-b sticky top-0 z-20 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-3">
-        <a href="cuerpo.html" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-bold text-zinc-700">
+        <a href="cuerpo.html" class="px-3 py-1.5 rounded-xl bg-zinc-700 hover:bg-zinc-600 text-xs font-bold text-white border border-zinc-600">
           ← Panel
         </a>
-        <h1 class="text-lg sm:text-xl font-bold text-zinc-900">Clientes</h1>
+        <div class="w-8 h-8 rounded-xl bg-zinc-700 border border-zinc-600 flex items-center justify-center overflow-hidden shrink-0">
+          <span class="logo-texto text-[11px] font-extrabold text-sky-300">CG</span>
+          <img src="" alt="Logo" class="logo-img hidden w-full h-full object-contain p-0.5" />
+        </div>
+        <h1 class="text-lg sm:text-xl font-bold text-white">Clientes</h1>
       </div>
-      <span id="badgeTasa" class="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl"></span>
+      <span id="badgeTasa" class="text-xs font-semibold text-sky-200 bg-blue-950/80 border border-blue-700/60 px-3 py-1.5 rounded-xl"></span>
     </div>
   </header>
 
   <main class="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
 
-    <!-- 3 BOTONES PRINCIPALES -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
       <button id="btnAccionAgregar" type="button"
         class="px-4 py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-xs">
         ➕ Agregar Cliente
       </button>
       <button id="btnAccionVer" type="button"
-        class="px-4 py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-sm shadow-xs">
+        class="px-4 py-3 rounded-2xl bg-blue-800 hover:bg-blue-700 text-white font-bold text-sm shadow-xs">
         📋 Ver Cliente
       </button>
       <button id="btnAccionBorrar" type="button"
-        class="px-4 py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-sm shadow-xs">
+        class="px-4 py-3 rounded-2xl bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-700/60 font-bold text-sm shadow-xs">
         🗑️ Borrar Cliente
       </button>
     </div>
 
-    <!-- FORMULARIO AGREGAR CLIENTE -->
-    <form id="formAgregarCliente" class="hidden bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs space-y-4">
+    <form id="formAgregarCliente" class="panel-tarjeta hidden p-5 sm:p-6 rounded-2xl border shadow-xs space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold text-zinc-900">Nuevo Cliente y Préstamo</h2>
-        <button id="btnCerrarForm" type="button" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs text-zinc-700 font-bold">
+        <h2 class="texto-titulo text-base font-bold">Nuevo Cliente y Préstamo</h2>
+        <button id="btnCerrarForm" type="button" class="campo-entrada px-2.5 py-1 rounded-lg border text-xs font-bold">
           Cerrar ✕
         </button>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div>
-          <label class="block text-xs font-semibold uppercase text-zinc-500 mb-1">Nombre</label>
+          <label class="texto-suave block text-xs font-semibold uppercase mb-1">Nombre</label>
           <input id="cliNombre" type="text" required placeholder="Ej. María Gómez"
-            class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-300 text-sm" />
+            class="campo-entrada w-full px-3.5 py-2 rounded-xl border text-sm" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase text-zinc-500 mb-1">Cédula</label>
+          <label class="texto-suave block text-xs font-semibold uppercase mb-1">Cédula</label>
           <input id="cliCedula" type="text" required placeholder="Ej. V-18456789"
-            class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-300 text-sm" />
+            class="campo-entrada w-full px-3.5 py-2 rounded-xl border text-sm" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase text-zinc-500 mb-1">Fecha de Préstamo</label>
+          <label class="texto-suave block text-xs font-semibold uppercase mb-1">Fecha de Préstamo</label>
           <input id="cliFecha" type="date" required
-            class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-300 text-sm" />
+            class="campo-entrada w-full px-3.5 py-2 rounded-xl border text-sm" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase text-zinc-500 mb-1">Monto de Préstamo ($)</label>
+          <label class="texto-suave block text-xs font-semibold uppercase mb-1">Monto de Préstamo ($)</label>
           <input id="cliMontoUsd" type="number" step="0.01" min="0.01" required placeholder="Ej. 700.00"
-            class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-300 text-sm font-bold text-zinc-900" />
+            class="campo-entrada w-full px-3.5 py-2 rounded-xl border text-sm font-bold" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase text-zinc-500 mb-1">Equivalente en Bolívares (Bs.)</label>
+          <label class="texto-suave block text-xs font-semibold uppercase mb-1">Equivalente en Bolívares (Bs.)</label>
           <input id="cliMontoBs" type="number" step="0.01" min="0.01" required placeholder="0.00"
-            class="w-full px-3.5 py-2 rounded-xl bg-emerald-50/60 border border-emerald-200 text-sm font-bold text-emerald-900" />
+            class="campo-entrada w-full px-3.5 py-2 rounded-xl border text-sm font-bold text-emerald-500" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase text-zinc-500 mb-1">Porcentaje Mensual Personalizado (%)</label>
+          <label class="texto-suave block text-xs font-semibold uppercase mb-1">Porcentaje Mensual Personalizado (%)</label>
           <input id="cliPorcentaje" type="number" step="0.1" min="0" max="100"
-            class="w-full px-3.5 py-2 rounded-xl bg-amber-50/60 border border-amber-200 text-sm font-bold text-amber-900" />
+            class="campo-entrada w-full px-3.5 py-2 rounded-xl border text-sm font-bold text-sky-400" />
         </div>
       </div>
 
       <div>
-        <label class="block text-xs font-semibold uppercase text-zinc-500 mb-1">Descripción</label>
+        <label class="texto-suave block text-xs font-semibold uppercase mb-1">Descripción</label>
         <textarea id="cliDescripcion" rows="2" placeholder="Detalles del préstamo o acuerdo..."
-          class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-300 text-sm"></textarea>
+          class="campo-entrada w-full px-3.5 py-2 rounded-xl border text-sm"></textarea>
       </div>
 
       <div class="flex justify-end gap-2">
@@ -99,72 +164,99 @@
       </div>
     </form>
 
-    <!-- BUSCADOR CON LUPITA -->
-    <div id="panelBuscador" class="hidden bg-white p-4 rounded-2xl border border-stone-200 shadow-xs space-y-3">
+    <div id="panelBuscador" class="panel-tarjeta hidden p-4 rounded-2xl border shadow-xs space-y-3">
       <div class="flex items-center justify-between gap-2">
         <div class="relative flex-1">
-          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400">🔍</span>
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 opacity-60">🔍</span>
           <input id="inputBuscarCliente" type="text"
             placeholder="Buscar cliente por nombre..."
-            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 text-sm" />
+            class="campo-entrada w-full pl-10 pr-4 py-2.5 rounded-xl border focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm" />
         </div>
         <button id="btnCerrarLista" type="button"
-          class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-bold text-zinc-700">
+          class="campo-entrada px-3 py-2 rounded-xl border text-xs font-bold">
           Ocultar ✕
         </button>
       </div>
-      <div id="modoBorrarBanner" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
+      <div id="modoBorrarBanner" class="hidden p-2.5 rounded-xl bg-rose-950/60 border border-rose-700/60 text-rose-200 text-xs font-semibold">
         Modo eliminar activo: toca "Eliminar" en el cliente que deseas borrar.
       </div>
     </div>
 
-    <!-- LISTA DE CLIENTES (SOLO NOMBRES) -->
-    <div id="contenedorLista" class="hidden bg-white rounded-2xl border border-stone-200 shadow-xs divide-y divide-stone-100"></div>
+    <div id="contenedorLista" class="panel-tarjeta hidden rounded-2xl border shadow-xs divide-y divide-stone-200/30"></div>
 
-    <!-- FICHA Y TABLAS DEL CLIENTE -->
-    <section id="fichaCliente" class="hidden bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs space-y-6"></section>
+    <section id="fichaCliente" class="panel-tarjeta hidden p-5 sm:p-6 rounded-2xl border shadow-xs space-y-6"></section>
   </main>
 
   <script>
-    const KEYS = {
-      CLIENTES: 'credigestion_clientes_v1',
-      TASA: 'credigestion_tasa_v1',
-      INTERES: 'credigestion_interes_mensual_v1',
-      SESION_ACTIVA: 'credigestion_sesion_activa_v1',
-      USUARIOS: 'credigestion_usuarios_v1',
-      SUPABASE_CFG: 'credigestion_supabase_cfg_v1'
+    const SUPABASE_URL_FIJA = 'https://grntdobifgmhxmstejik.supabase.co';
+    // Coloca aquí tu Publishable key (sb_publishable_...) o configúrala en Ajustes
+    const SUPABASE_KEY_FIJA = '';
+
+    const SESION_KEY = 'credigestion_sesion_activa_v1';
+    const CFG_KEY = 'credigestion_supabase_cfg_v1';
+    const TEMA_LOCAL_KEY = 'credigestion_tema_v1';
+    const LOGO_LOCAL_KEY = 'credigestion_logo_v1';
+
+    let estadoClientes = {
+      tasa: 50,
+      interesMensual: 7,
+      tema: localStorage.getItem(TEMA_LOCAL_KEY) || 'claro',
+      logoUrl: localStorage.getItem(LOGO_LOCAL_KEY) || '',
+      clientes: []
     };
 
-    const sesion = localStorage.getItem(KEYS.SESION_ACTIVA);
-    const usuarios = JSON.parse(localStorage.getItem(KEYS.USUARIOS) || '[]');
-    if (!sesion || !usuarios.some(u => u.usuario === sesion)) {
-      window.location.href = 'index.html';
+    function aplicarAparienciaCliente() {
+      const esOscuro = estadoClientes.tema === 'oscuro';
+      document.body.classList.toggle('tema-oscuro', esOscuro);
+      document.body.classList.toggle('tema-claro', !esOscuro);
+      localStorage.setItem(TEMA_LOCAL_KEY, estadoClientes.tema);
+
+      const finalLogo = estadoClientes.logoUrl || localStorage.getItem(LOGO_LOCAL_KEY) || '';
+      if (finalLogo) localStorage.setItem(LOGO_LOCAL_KEY, finalLogo);
+      else localStorage.removeItem(LOGO_LOCAL_KEY);
+
+      document.querySelectorAll('.logo-img').forEach(img => {
+        if (finalLogo) {
+          img.src = finalLogo;
+          img.classList.remove('hidden');
+        } else {
+          img.src = '';
+          img.classList.add('hidden');
+        }
+      });
+      document.querySelectorAll('.logo-texto').forEach(txt => {
+        txt.classList.toggle('hidden', Boolean(finalLogo));
+      });
     }
 
-    function getSbCfg() {
-      return JSON.parse(localStorage.getItem(KEYS.SUPABASE_CFG) || '{}');
+    aplicarAparienciaCliente();
+
+    function getSbCreds() {
+      const saved = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+      const url = (SUPABASE_URL_FIJA || saved.url || '').replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
+      const key = (SUPABASE_KEY_FIJA || saved.key || '').trim();
+      return { url, key };
     }
 
-    function tieneSupabase() {
-      const cfg = getSbCfg();
-      return Boolean(cfg.url && cfg.key);
-    }
-
-    async function sbRequest(tabla, { method = 'GET', query = '', body = null } = {}) {
-      const cfg = getSbCfg();
-      if (!cfg.url || !cfg.key) return null;
-      const baseUrl = cfg.url.replace(/\/+$/, '');
-      const resp = await fetch(`${baseUrl}/rest/v1/${tabla}${query}`, {
+    async function sbApi(tabla, { method = 'GET', query = '', body = null } = {}) {
+      const { url, key } = getSbCreds();
+      if (!url || !key) {
+        throw new Error('Falta la Publishable key (sb_publishable_...) en SUPABASE_KEY_FIJA o en Ajustes.');
+      }
+      const resp = await fetch(`${url}/rest/v1/${tabla}${query}`, {
         method,
         headers: {
-          'apikey': cfg.key,
-          'Authorization': `Bearer ${cfg.key}`,
+          'apikey': key,
+          'Authorization': `Bearer ${key}`,
           'Content-Type': 'application/json',
           'Prefer': 'return=representation,resolution=merge-duplicates'
         },
         body: body ? JSON.stringify(body) : null
       });
-      if (!resp.ok) throw new Error(`Supabase ${tabla} (${resp.status})`);
+      if (!resp.ok) {
+        const errTxt = await resp.text();
+        throw new Error(`Error Supabase (${resp.status}): ${errTxt}`);
+      }
       const txt = await resp.text();
       return txt ? JSON.parse(txt) : [];
     }
@@ -177,7 +269,7 @@
         fecha_prestamo: c.fechaPrestamo,
         monto_usd: Number(c.montoUsd) || 0,
         monto_bs: Number(c.montoBs) || 0,
-        porcentaje: Number(c.porcentaje) || 7,
+        porcentaje: Number(c.porcentaje) ?? estadoClientes.interesMensual,
         descripcion: c.descripcion || '',
         pagos_interes: c.pagosInteres || [],
         abonos_capital: c.abonosCapital || [],
@@ -193,73 +285,61 @@
         fechaPrestamo: r.fecha_prestamo,
         montoUsd: Number(r.monto_usd) || 0,
         montoBs: Number(r.monto_bs) || 0,
-        porcentaje: Number(r.porcentaje) || 7,
+        porcentaje: Number(r.porcentaje) ?? 7,
         descripcion: r.descripcion || '',
         pagosInteres: Array.isArray(r.pagos_interes) ? r.pagos_interes : [],
         abonosCapital: Array.isArray(r.abonos_capital) ? r.abonos_capital : []
       };
     }
 
-    async function sincronizarClientesDesdeSupabase() {
-      if (!tieneSupabase()) return;
+    async function cargarClientesDesdeSupabase() {
+      let cfgRows = [];
       try {
-        const [cfgRows, cliRows] = await Promise.all([
-          sbRequest('configuracion', { query: '?id=eq.global&select=tasa,interes_mensual' }),
-          sbRequest('clientes', { query: '?select=*&order=creado_en.desc' })
-        ]);
-        if (cfgRows && cfgRows[0]) {
-          if (cfgRows[0].tasa) localStorage.setItem(KEYS.TASA, String(cfgRows[0].tasa));
-          if (cfgRows[0].interes_mensual !== undefined) localStorage.setItem(KEYS.INTERES, String(cfgRows[0].interes_mensual));
+        cfgRows = await sbApi('configuracion', { query: '?id=eq.global&select=*' });
+      } catch {
+        cfgRows = await sbApi('configuracion', { query: '?id=eq.global&select=tasa,interes_mensual' });
+      }
+      const cliRows = await sbApi('clientes', { query: '?select=*&order=creado_en.desc' });
+
+      if (cfgRows && cfgRows[0]) {
+        estadoClientes.tasa = Number(cfgRows[0].tasa) > 0 ? Number(cfgRows[0].tasa) : 50;
+        estadoClientes.interesMensual = Number(cfgRows[0].interes_mensual) >= 0 ? Number(cfgRows[0].interes_mensual) : 7;
+        if (cfgRows[0].tema === 'claro' || cfgRows[0].tema === 'oscuro') {
+          estadoClientes.tema = cfgRows[0].tema;
         }
-        if (Array.isArray(cliRows)) {
-          localStorage.setItem(KEYS.CLIENTES, JSON.stringify(cliRows.map(mapRowToCliente)));
+        if (typeof cfgRows[0].logo_url === 'string' && cfgRows[0].logo_url) {
+          estadoClientes.logoUrl = cfgRows[0].logo_url;
         }
-      } catch (err) {
-        console.error(err);
       }
+      aplicarAparienciaCliente();
+      estadoClientes.clientes = Array.isArray(cliRows) ? cliRows.map(mapRowToCliente) : [];
     }
 
-    async function persistirCliente(cliente) {
-      if (!tieneSupabase()) return;
-      try {
-        await sbRequest('clientes?on_conflict=id', {
-          method: 'POST',
-          body: [mapClienteToRow(cliente)]
-        });
-      } catch (err) {
-        console.error(err);
-      }
+    async function guardarClienteEnSupabase(cliente) {
+      await sbApi('clientes?on_conflict=id', {
+        method: 'POST',
+        body: [mapClienteToRow(cliente)]
+      });
     }
 
-    async function borrarClienteRemoto(id) {
-      if (!tieneSupabase()) return;
-      try {
-        await sbRequest('clientes', {
-          method: 'DELETE',
-          query: `?id=eq.${encodeURIComponent(id)}`
-        });
-      } catch (err) {
-        console.error(err);
-      }
+    async function eliminarClienteEnSupabase(id) {
+      await sbApi('clientes', {
+        method: 'DELETE',
+        query: `?id=eq.${encodeURIComponent(id)}`
+      });
     }
 
-    const getTasa = () => {
-      const t = parseFloat(localStorage.getItem(KEYS.TASA));
-      return isNaN(t) || t <= 0 ? 50 : t;
-    };
+    if (!localStorage.getItem(SESION_KEY)) {
+      window.location.href = 'index.html';
+    }
 
-    const getInteresBasePct = () => {
-      const n = parseFloat(localStorage.getItem(KEYS.INTERES));
-      return isNaN(n) || n < 0 ? 7 : n;
-    };
-
+    const getTasa = () => estadoClientes.tasa || 50;
+    const getInteresBasePct = () => estadoClientes.interesMensual ?? 7;
     const getInteresClientePct = (cliente) => {
       const p = parseFloat(cliente.porcentaje);
       return !isNaN(p) && p >= 0 ? p : getInteresBasePct();
     };
-
-    const getClientes = () => JSON.parse(localStorage.getItem(KEYS.CLIENTES) || '[]');
-    const saveClientes = (list) => localStorage.setItem(KEYS.CLIENTES, JSON.stringify(list));
+    const getClientes = () => estadoClientes.clientes;
 
     let modoBorrar = false;
     let mostrarLista = false;
@@ -411,16 +491,14 @@
         abonosCapital: []
       };
 
-      const lista = getClientes();
-      lista.unshift(nuevo);
-      saveClientes(lista);
-      await persistirCliente(nuevo);
+      await guardarClienteEnSupabase(nuevo);
+      await cargarClientesDesdeSupabase();
 
       formAgregar.reset();
       document.getElementById('cliFecha').value = new Date().toISOString().slice(0, 10);
       document.getElementById('cliPorcentaje').value = getInteresBasePct();
       formAgregar.classList.add('hidden');
-      alert('Cliente guardado correctamente.');
+      alert('Cliente guardado en Supabase.');
     });
 
     document.getElementById('inputBuscarCliente').addEventListener('input', () => {
@@ -430,9 +508,8 @@
 
     window.eliminarCliente = async (id) => {
       if (!confirm('¿Seguro que deseas eliminar este cliente?')) return;
-      const filtrados = getClientes().filter(c => c.id !== id);
-      saveClientes(filtrados);
-      await borrarClienteRemoto(id);
+      await eliminarClienteEnSupabase(id);
+      await cargarClientesDesdeSupabase();
       if (clienteSeleccionadoId === id) {
         cerrarFichaCliente();
       }
@@ -453,20 +530,20 @@
       });
 
       if (clientes.length === 0) {
-        contenedorLista.innerHTML = '<div class="p-5 text-sm text-zinc-400">No hay clientes registrados que coincidan.</div>';
+        contenedorLista.innerHTML = '<div class="texto-suave p-5 text-sm">No hay clientes registrados en Supabase.</div>';
         return;
       }
 
       contenedorLista.innerHTML = clientes.map(c => `
-        <div class="p-4 flex items-center justify-between gap-3 hover:bg-stone-50 transition">
+        <div class="p-4 flex items-center justify-between gap-3 hover:opacity-90 transition">
           ${modoBorrar
-            ? `<span class="font-bold text-zinc-900 flex-1">${c.nombre}</span>
+            ? `<span class="font-bold flex-1">${c.nombre}</span>
                <button type="button" onclick="eliminarCliente('${c.id}')"
                  class="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700">
                  Eliminar
                </button>`
             : `<button type="button" onclick="seleccionarCliente('${c.id}')" class="flex-1 text-left">
-                 <span class="font-bold text-zinc-900">${c.nombre}</span>
+                 <span class="font-bold">${c.nombre}</span>
                </button>`}
         </div>
       `).join('');
@@ -487,20 +564,17 @@
         alert('Ingresa un porcentaje válido.');
         return;
       }
-      const lista = getClientes();
-      const idx = lista.findIndex(c => c.id === clienteId);
-      if (idx === -1) return;
-      lista[idx].porcentaje = val;
-      saveClientes(lista);
-      await persistirCliente(lista[idx]);
+      const c = getClientes().find(item => item.id === clienteId);
+      if (!c) return;
+      c.porcentaje = val;
+      await guardarClienteEnSupabase(c);
+      await cargarClientesDesdeSupabase();
       renderFicha();
     };
 
     window.togglePagoInteresMes = async (clienteId, numeroMes, montoDefectoUsd) => {
-      const lista = getClientes();
-      const idx = lista.findIndex(c => c.id === clienteId);
-      if (idx === -1) return;
-      const c = lista[idx];
+      const c = getClientes().find(item => item.id === clienteId);
+      if (!c) return;
       c.pagosInteres = c.pagosInteres || [];
 
       const existe = c.pagosInteres.findIndex(p => p.mes === numeroMes && !p.esAdelantoMultiple);
@@ -521,16 +595,14 @@
         });
       }
 
-      saveClientes(lista);
-      await persistirCliente(c);
+      await guardarClienteEnSupabase(c);
+      await cargarClientesDesdeSupabase();
       renderFicha();
     };
 
     window.registrarInteresMultiple = async (clienteId) => {
-      const lista = getClientes();
-      const idx = lista.findIndex(c => c.id === clienteId);
-      if (idx === -1) return;
-      const c = lista[idx];
+      const c = getClientes().find(item => item.id === clienteId);
+      if (!c) return;
       const est = calcularEstado(c);
 
       const cantMeses = parseFloat(document.getElementById(`cantMesesInt_${clienteId}`).value) || 0;
@@ -550,16 +622,14 @@
         fecha: new Date().toISOString().slice(0, 10)
       });
 
-      saveClientes(lista);
-      await persistirCliente(c);
+      await guardarClienteEnSupabase(c);
+      await cargarClientesDesdeSupabase();
       renderFicha();
     };
 
     window.registrarAbonoCapitalLibre = async (clienteId) => {
-      const lista = getClientes();
-      const idx = lista.findIndex(c => c.id === clienteId);
-      if (idx === -1) return;
-      const c = lista[idx];
+      const c = getClientes().find(item => item.id === clienteId);
+      if (!c) return;
 
       const montoUsd = parseFloat(document.getElementById(`montoAbonoLibre_${clienteId}`).value) || 0;
       if (montoUsd <= 0) {
@@ -574,41 +644,35 @@
         fecha: new Date().toISOString().slice(0, 10)
       });
 
-      saveClientes(lista);
-      await persistirCliente(c);
+      await guardarClienteEnSupabase(c);
+      await cargarClientesDesdeSupabase();
       renderFicha();
     };
 
     window.togglePagoPrestamo = async (clienteId, numeroMes) => {
-      const lista = getClientes();
-      const idx = lista.findIndex(c => c.id === clienteId);
-      if (idx === -1) return;
-      const c = lista[idx];
+      const c = getClientes().find(item => item.id === clienteId);
+      if (!c) return;
       c.abonosCapital = c.abonosCapital || [];
 
       const existeIdx = c.abonosCapital.findIndex(p => p.mes === numeroMes);
       if (existeIdx >= 0) {
         c.abonosCapital.splice(existeIdx, 1);
-        saveClientes(lista);
-        await persistirCliente(c);
-        renderFicha();
-        return;
+      } else {
+        const inputCant = document.getElementById(`abonoMes_${clienteId}_${numeroMes}`);
+        const montoUsd = parseFloat(inputCant ? inputCant.value : 0) || 0;
+        if (montoUsd <= 0) {
+          alert('Ingresa una cantidad pagada mayor a 0 para descontar del préstamo.');
+          return;
+        }
+        c.abonosCapital.push({
+          mes: numeroMes,
+          montoUsd,
+          fecha: new Date().toISOString().slice(0, 10)
+        });
       }
 
-      const inputCant = document.getElementById(`abonoMes_${clienteId}_${numeroMes}`);
-      const montoUsd = parseFloat(inputCant ? inputCant.value : 0) || 0;
-      if (montoUsd <= 0) {
-        alert('Ingresa una cantidad pagada mayor a 0 para descontar del préstamo.');
-        return;
-      }
-
-      c.abonosCapital.push({
-        mes: numeroMes,
-        montoUsd,
-        fecha: new Date().toISOString().slice(0, 10)
-      });
-      saveClientes(lista);
-      await persistirCliente(c);
+      await guardarClienteEnSupabase(c);
+      await cargarClientesDesdeSupabase();
       renderFicha();
     };
 
@@ -646,29 +710,29 @@
         const montoFilaUsd = pagoInt ? pagoInt.montoUsd : est.interesMesUsd;
 
         filasInteres += `
-          <tr class="border-t border-stone-100 text-sm">
-            <td class="py-2.5 px-3 font-semibold text-zinc-800">Mes ${m}</td>
+          <tr class="fila-dividida border-t text-sm">
+            <td class="py-2.5 px-3 font-semibold">Mes ${m}</td>
             <td class="py-2.5 px-3">
               <div class="flex items-center gap-1.5">
-                <span class="text-xs font-bold text-zinc-500">$</span>
+                <span class="texto-suave text-xs font-bold">$</span>
                 <input id="intMes_${c.id}_${m}" type="number" step="0.01" min="0"
                   value="${Number(montoFilaUsd).toFixed(2)}" ${pagoInt || cubiertoPorAdelanto ? 'disabled' : ''}
-                  class="w-24 px-2 py-1 rounded-lg bg-stone-50 border border-stone-300 text-xs font-bold text-zinc-900 disabled:opacity-60" />
-                <span class="text-xs text-zinc-500">(${fmtBs(montoFilaUsd * tasa)})</span>
+                  class="campo-entrada w-24 px-2 py-1 rounded-lg border text-xs font-bold disabled:opacity-60" />
+                <span class="texto-suave text-xs">(${fmtBs(montoFilaUsd * tasa)})</span>
               </div>
             </td>
             <td class="py-2.5 px-3">
               ${pagoInt
-                ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Pagó (${pagoInt.fecha})</span>`
+                ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400">Pagó (${pagoInt.fecha})</span>`
                 : cubiertoPorAdelanto
-                  ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Cubierto por adelanto</span>`
-                  : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900">Pendiente</span>`}
+                  ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400">Cubierto por adelanto</span>`
+                  : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-400">Pendiente</span>`}
             </td>
             <td class="py-2.5 px-3 text-right">
               ${cubiertoPorAdelanto
-                ? `<span class="text-xs font-semibold text-emerald-700">✓ Incluido</span>`
+                ? `<span class="text-xs font-semibold text-emerald-500">✓ Incluido</span>`
                 : `<button type="button" onclick="togglePagoInteresMes('${c.id}', ${m}, ${est.interesMesUsd})"
-                    class="px-3 py-1 rounded-xl text-xs font-bold ${pagoInt ? 'bg-stone-200 text-zinc-700' : 'bg-emerald-700 text-white hover:bg-emerald-800'}">
+                    class="px-3 py-1 rounded-xl text-xs font-bold ${pagoInt ? 'bg-blue-950/60 text-sky-300 border border-blue-800/60' : 'bg-emerald-700 text-white hover:bg-emerald-800'}">
                     ${pagoInt ? '✓ Pagado' : 'Marcar Pagó'}
                   </button>`}
             </td>
@@ -683,31 +747,31 @@
         const abonoBs = (abono ? abono.montoUsd : 0) * tasa;
 
         filasPrestamo += `
-          <tr class="border-t border-stone-100 text-sm">
-            <td class="py-2.5 px-3 font-semibold text-zinc-800">Mes ${m}</td>
+          <tr class="fila-dividida border-t text-sm">
+            <td class="py-2.5 px-3 font-semibold">Mes ${m}</td>
             <td class="py-2.5 px-3">
-              <div class="font-semibold text-zinc-900">${abono ? fmtUsd(abono.montoUsd) : fmtUsd(0)}</div>
-              <div class="text-xs text-zinc-500">${abono ? fmtBs(abonoBs) : fmtBs(0)}</div>
+              <div class="font-semibold">${abono ? fmtUsd(abono.montoUsd) : fmtUsd(0)}</div>
+              <div class="texto-suave text-xs">${abono ? fmtBs(abonoBs) : fmtBs(0)}</div>
             </td>
             <td class="py-2.5 px-3">
               ${abono
-                ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Descontado (${abono.fecha})</span>`
-                : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-stone-100 text-zinc-700">Sin abono</span>`}
+                ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400">Descontado (${abono.fecha})</span>`
+                : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-sky-500/15 text-sky-400">Sin abono</span>`}
             </td>
             <td class="py-2.5 px-3">
               <div class="flex items-center gap-1.5">
-                <span class="text-xs font-bold text-zinc-500">$</span>
+                <span class="texto-suave text-xs font-bold">$</span>
                 <input id="abonoMes_${c.id}_${m}" type="number" step="0.01" min="0.01"
                   value="${Number(valorDefectoUsd).toFixed(2)}" ${abono ? 'disabled' : ''}
-                  class="w-28 px-2.5 py-1 rounded-lg bg-stone-50 border border-stone-300 text-xs font-bold text-zinc-900 disabled:opacity-60" />
+                  class="campo-entrada w-28 px-2.5 py-1 rounded-lg border text-xs font-bold disabled:opacity-60" />
               </div>
             </td>
             <td class="py-2.5 px-3 text-right">
               <label class="inline-flex items-center gap-2 cursor-pointer select-none">
                 <input type="checkbox" ${abono ? 'checked' : ''}
                   onchange="togglePagoPrestamo('${c.id}', ${m})"
-                  class="w-4 h-4 accent-emerald-700 rounded cursor-pointer" />
-                <span class="text-xs font-bold text-zinc-800">Marcar como pagado</span>
+                  class="w-4 h-4 accent-emerald-600 rounded cursor-pointer" />
+                <span class="text-xs font-bold">Marcar como pagado</span>
               </label>
             </td>
           </tr>
@@ -715,89 +779,89 @@
       }
 
       ficha.innerHTML = `
-        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-stone-100 pb-4">
+        <div class="fila-dividida flex flex-wrap items-start justify-between gap-3 border-b pb-4">
           <div>
-            <h2 class="text-xl font-bold text-zinc-900">${c.nombre}</h2>
-            <p class="text-xs text-zinc-500 mt-0.5">
+            <h2 class="texto-titulo text-xl font-bold">${c.nombre}</h2>
+            <p class="texto-suave text-xs mt-0.5">
               Cédula: <strong>${c.cedula || 'N/A'}</strong> • Fecha préstamo: <strong>${c.fechaPrestamo}</strong> • Meses cubiertos interés: <strong>${est.mesesInteresCubiertos}</strong>
             </p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl">
-              <span class="text-xs font-bold text-amber-900">% Préstamo:</span>
+            <div class="sub-cuadro flex items-center gap-1.5 bg-sky-50/70 border border-sky-200 px-3 py-1.5 rounded-xl">
+              <span class="text-xs font-bold text-sky-400">% Préstamo:</span>
               <input id="pctCliente_${c.id}" type="number" step="0.1" min="0" max="100" value="${est.pct}"
-                class="w-16 px-2 py-0.5 rounded-lg bg-white border border-amber-300 text-xs font-bold text-zinc-900" />
+                class="campo-entrada w-16 px-2 py-0.5 rounded-lg border text-xs font-bold" />
               <button type="button" onclick="guardarPorcentajeCliente('${c.id}')"
-                class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold">
+                class="px-2.5 py-1 rounded-lg bg-blue-700 hover:bg-blue-600 text-white text-xs font-bold">
                 Aplicar
               </button>
             </div>
 
             <button type="button" onclick="cerrarFichaCliente()"
-              class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-zinc-800 border border-stone-300 text-xs font-bold">
+              class="campo-entrada px-3.5 py-2 rounded-xl border text-xs font-bold">
               Cerrar ✕
             </button>
           </div>
         </div>
 
-        <p class="text-sm text-zinc-700 bg-stone-50 p-3.5 rounded-xl border border-stone-200/70">
+        <p class="sub-cuadro text-sm bg-stone-50 p-3.5 rounded-xl border border-stone-200/70">
           ${c.descripcion || 'Sin descripción registrada.'}
         </p>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/70">
-            <div class="text-xs text-zinc-500">Capital de Préstamo</div>
-            <div class="text-base font-bold text-zinc-900 mt-0.5">${fmtUsd(est.capitalRestanteUsd)}</div>
-            <div class="text-xs text-zinc-500">${fmtBs(est.capitalRestanteBs)} <span class="text-[11px]">(Inicial: ${fmtUsd(est.capitalUsd)})</span></div>
+          <div class="sub-cuadro p-3.5 rounded-xl bg-stone-50 border border-stone-200/70">
+            <div class="texto-suave text-xs">Capital de Préstamo</div>
+            <div class="texto-titulo text-base font-bold mt-0.5">${fmtUsd(est.capitalRestanteUsd)}</div>
+            <div class="texto-suave text-xs">${fmtBs(est.capitalRestanteBs)} <span class="text-[11px]">(Inicial: ${fmtUsd(est.capitalUsd)})</span></div>
           </div>
-          <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80">
-            <div class="text-xs text-amber-800">Interés del Mes (${est.pct}%)</div>
-            <div class="text-base font-bold text-amber-800 mt-0.5">${fmtUsd(est.interesMesUsd)}</div>
-            <div class="text-xs text-amber-700">${fmtBs(est.interesMesBs)}</div>
+          <div class="sub-cuadro p-3.5 rounded-xl bg-sky-50/70 border border-sky-200/80">
+            <div class="text-xs text-sky-400">Interés del Mes (${est.pct}%)</div>
+            <div class="text-base font-bold text-sky-400 mt-0.5">${fmtUsd(est.interesMesUsd)}</div>
+            <div class="texto-suave text-xs">${fmtBs(est.interesMesBs)}</div>
           </div>
-          <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
-            <div class="text-xs text-emerald-800">Total Abonado</div>
-            <div class="text-base font-bold text-emerald-700 mt-0.5">${fmtUsd(est.totalAbonadoUsd)}</div>
-            <div class="text-xs text-emerald-700">${fmtBs(est.totalAbonadoBs)}</div>
+          <div class="sub-cuadro p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
+            <div class="text-xs text-emerald-500">Total Abonado</div>
+            <div class="text-base font-bold text-emerald-500 mt-0.5">${fmtUsd(est.totalAbonadoUsd)}</div>
+            <div class="texto-suave text-xs">${fmtBs(est.totalAbonadoBs)}</div>
           </div>
-          <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200/80">
-            <div class="text-xs text-rose-700">Saldo Pendiente</div>
-            <div class="text-base font-bold text-rose-700 mt-0.5">${fmtUsd(est.saldoPendienteUsd)}</div>
-            <div class="text-xs text-rose-700">${fmtBs(est.saldoPendienteBs)}</div>
+          <div class="sub-cuadro p-3.5 rounded-xl bg-rose-50/60 border border-rose-200/80">
+            <div class="text-xs text-rose-400">Saldo Pendiente</div>
+            <div class="text-base font-bold text-rose-400 mt-0.5">${fmtUsd(est.saldoPendienteUsd)}</div>
+            <div class="texto-suave text-xs">${fmtBs(est.saldoPendienteBs)}</div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 bg-stone-50 p-4 rounded-2xl border border-stone-200">
+        <div class="sub-cuadro grid grid-cols-1 lg:grid-cols-2 gap-4 bg-stone-50 p-4 rounded-2xl border border-stone-200">
           <div class="space-y-2">
-            <div class="text-xs font-bold uppercase text-amber-900">Pagar Varios Meses de Interés (Adelantado o Atrasado)</div>
+            <div class="text-xs font-bold uppercase text-sky-400">Pagar Varios Meses de Interés (Adelantado o Atrasado)</div>
             <div class="flex flex-wrap items-center gap-2">
               <div class="flex items-center gap-1">
-                <span class="text-xs text-zinc-600">Meses:</span>
+                <span class="texto-suave text-xs">Meses:</span>
                 <input id="cantMesesInt_${c.id}" type="number" step="0.5" min="0.5" value="2"
                   oninput="sincronizarMontoInteresMultiple('${c.id}', ${est.interesMesUsd})"
-                  class="w-20 px-2.5 py-1.5 rounded-xl bg-white border border-stone-300 text-xs font-bold" />
+                  class="campo-entrada w-20 px-2.5 py-1.5 rounded-xl border text-xs font-bold" />
               </div>
               <div class="flex items-center gap-1">
-                <span class="text-xs text-zinc-600">$</span>
+                <span class="texto-suave text-xs">$</span>
                 <input id="montoTotalInt_${c.id}" type="number" step="0.01" min="0.01"
                   value="${(est.interesMesUsd * 2).toFixed(2)}"
-                  class="w-28 px-2.5 py-1.5 rounded-xl bg-white border border-stone-300 text-xs font-bold" />
+                  class="campo-entrada w-28 px-2.5 py-1.5 rounded-xl border text-xs font-bold" />
               </div>
               <button type="button" onclick="registrarInteresMultiple('${c.id}')"
-                class="px-3.5 py-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold">
+                class="px-3.5 py-1.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white text-xs font-bold">
                 Registrar Interés
               </button>
             </div>
           </div>
 
           <div class="space-y-2">
-            <div class="text-xs font-bold uppercase text-emerald-900">Abonar Monto Directo al Préstamo (Descuenta Capital)</div>
+            <div class="text-xs font-bold uppercase text-emerald-500">Abonar Monto Directo al Préstamo (Descuenta Capital)</div>
             <div class="flex flex-wrap items-center gap-2">
               <div class="flex items-center gap-1">
-                <span class="text-xs text-zinc-600">$</span>
+                <span class="texto-suave text-xs">$</span>
                 <input id="montoAbonoLibre_${c.id}" type="number" step="0.01" min="0.01" placeholder="Ej. 150.00"
-                  class="w-32 px-2.5 py-1.5 rounded-xl bg-white border border-stone-300 text-xs font-bold" />
+                  class="campo-entrada w-32 px-2.5 py-1.5 rounded-xl border text-xs font-bold" />
               </div>
               <button type="button" onclick="registrarAbonoCapitalLibre('${c.id}')"
                 class="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
@@ -808,11 +872,11 @@
         </div>
 
         <div class="space-y-2">
-          <h3 class="text-sm font-bold uppercase tracking-wide text-zinc-700">Control de Interés Mensual (${est.pct}%)</h3>
-          <div class="overflow-x-auto border border-stone-200 rounded-xl">
-            <table class="w-full text-left bg-white">
+          <h3 class="texto-suave text-sm font-bold uppercase tracking-wide">Control de Interés Mensual (${est.pct}%)</h3>
+          <div class="fila-dividida overflow-x-auto border rounded-xl">
+            <table class="w-full text-left">
               <thead>
-                <tr class="text-xs uppercase text-zinc-500 bg-stone-50 border-b border-stone-200">
+                <tr class="tabla-cabecera text-xs uppercase bg-stone-50 border-b">
                   <th class="py-2.5 px-3">Mes</th>
                   <th class="py-2.5 px-3">Interés</th>
                   <th class="py-2.5 px-3">Estado</th>
@@ -825,11 +889,11 @@
         </div>
 
         <div class="space-y-2">
-          <h3 class="text-sm font-bold uppercase tracking-wide text-zinc-700">Pago de Préstamo (Descuento a Capital)</h3>
-          <div class="overflow-x-auto border border-stone-200 rounded-xl">
-            <table class="w-full text-left bg-white">
+          <h3 class="texto-suave text-sm font-bold uppercase tracking-wide">Pago de Préstamo (Descuento a Capital)</h3>
+          <div class="fila-dividida overflow-x-auto border rounded-xl">
+            <table class="w-full text-left">
               <thead>
-                <tr class="text-xs uppercase text-zinc-500 bg-stone-50 border-b border-stone-200">
+                <tr class="tabla-cabecera text-xs uppercase bg-stone-50 border-b">
                   <th class="py-2.5 px-3">Mes</th>
                   <th class="py-2.5 px-3">Pago de Préstamo</th>
                   <th class="py-2.5 px-3">Estado</th>
@@ -845,12 +909,14 @@
     }
 
     (async () => {
-      renderLista();
-      renderFicha();
-      await sincronizarClientesDesdeSupabase();
-      refrescarEncabezado();
-      renderLista();
-      renderFicha();
+      try {
+        await cargarClientesDesdeSupabase();
+        refrescarEncabezado();
+        renderLista();
+        renderFicha();
+      } catch (err) {
+        console.error(err.message);
+      }
     })();
   </script>
 </body>
