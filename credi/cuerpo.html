@@ -8,7 +8,6 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <style>
-    /* Modo Claro (por defecto): base gris suave, barra superior gris oscuro y cuadritos limpios */
     body.tema-claro {
       background-color: #f5f5f4;
       color: #27272a;
@@ -35,7 +34,6 @@
       color: #18181b;
     }
 
-    /* Modo Oscuro: todo negro con azul oscuro y acentos en azul cian/índigo */
     body.tema-oscuro {
       background-color: #05070c;
       color: #e2e8f0;
@@ -291,37 +289,45 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 4: AJUSTES Y USUARIOS -->
-    <section id="sec-ajustes" class="hidden space-y-6">
-      <div class="panel-tarjeta p-6 rounded-2xl border shadow-xs space-y-5 max-w-3xl">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="texto-titulo text-lg font-bold">Tema, Logo, Porcentaje, Respaldo y Usuarios</h2>
-          <span id="estadoSupabase" class="text-xs font-semibold text-emerald-500"></span>
-        </div>
+    <!-- SECCIÓN 4: AJUSTES SEPARADOS Y DESPLEGABLES -->
+    <section id="sec-ajustes" class="hidden space-y-3 max-w-3xl">
+      <div class="panel-tarjeta p-4 rounded-2xl border shadow-xs flex flex-wrap items-center justify-between gap-2">
+        <h2 class="texto-titulo text-lg font-bold">Ajustes</h2>
+        <span id="estadoSupabase" class="text-xs font-semibold text-emerald-500"></span>
+      </div>
 
-        <!-- SELECTOR DE TEMA: CLARO / OSCURO -->
-        <div class="pt-2 border-t border-stone-200/30 space-y-2">
-          <div class="texto-suave text-xs font-bold uppercase text-zinc-500">Tema de la Aplicación</div>
-          <p class="texto-suave text-xs text-zinc-500">
-            Elige entre <strong>Claro</strong> (base gris, cabecera gris oscuro y tarjetas limpias) u <strong>Oscuro</strong> (negro con azul oscuro y acentos azules).
+      <!-- 1. TEMA -->
+      <div class="panel-tarjeta rounded-2xl border shadow-xs overflow-hidden">
+        <button type="button" data-acordeon="box-tema"
+          class="w-full px-5 py-4 flex items-center justify-between text-left font-bold text-sm texto-titulo hover:opacity-90">
+          <span>🎨 Tema (Claro / Oscuro)</span>
+          <span class="text-xs opacity-70">Tocar para abrir/cerrar ▾</span>
+        </button>
+        <div id="box-tema" class="hidden px-5 pb-5 pt-2 border-t border-stone-200/30 space-y-3">
+          <p class="texto-suave text-xs">
+            Elige <strong>Claro</strong> (base gris, cabecera gris oscuro y tarjetas limpias) u <strong>Oscuro</strong> (negro con azul oscuro y acentos azules).
           </p>
           <div class="flex flex-wrap gap-2">
-            <button id="btnTemaClaro" type="button"
-              class="px-4 py-2 rounded-xl border text-xs font-bold transition">
+            <button id="btnTemaClaro" type="button" class="px-4 py-2 rounded-xl border text-xs font-bold transition">
               ☀️ Modo Claro
             </button>
-            <button id="btnTemaOscuro" type="button"
-              class="px-4 py-2 rounded-xl border text-xs font-bold transition">
+            <button id="btnTemaOscuro" type="button" class="px-4 py-2 rounded-xl border text-xs font-bold transition">
               🌙 Modo Oscuro (Negro / Azul Oscuro)
             </button>
           </div>
         </div>
+      </div>
 
-        <!-- CARGAR LOGO PERSONALIZADO MULTIPLATAFORMA -->
-        <div class="pt-4 border-t border-stone-200/30 space-y-3">
-          <div class="texto-suave text-xs font-bold uppercase text-zinc-500">Logo Personalizado (PC y Teléfono)</div>
-          <p class="texto-suave text-xs text-zinc-500">
-            Sube una imagen de tu logo desde este dispositivo para mostrarlo en el inicio, la barra superior y la gestión de clientes en cualquier equipo.
+      <!-- 2. LOGO -->
+      <div class="panel-tarjeta rounded-2xl border shadow-xs overflow-hidden">
+        <button type="button" data-acordeon="box-logo"
+          class="w-full px-5 py-4 flex items-center justify-between text-left font-bold text-sm texto-titulo hover:opacity-90">
+          <span>🖼️ Logo Personalizado (PC y Teléfono)</span>
+          <span class="text-xs opacity-70">Tocar para abrir/cerrar ▾</span>
+        </button>
+        <div id="box-logo" class="hidden px-5 pb-5 pt-2 border-t border-stone-200/30 space-y-3">
+          <p class="texto-suave text-xs">
+            Sube tu logo desde aquí para que se vea en el inicio, la cabecera y los clientes tanto en computadora como en teléfono.
           </p>
           <div class="flex flex-wrap items-center gap-3">
             <div class="w-14 h-14 rounded-2xl border border-stone-300/40 flex items-center justify-center overflow-hidden bg-slate-900/40">
@@ -329,7 +335,7 @@
               <img src="" alt="Vista previa del logo" class="logo-img hidden w-full h-full object-contain p-1" />
             </div>
             <label class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-600 text-white text-xs font-bold cursor-pointer">
-              🖼️ Cargar Logo
+              Cargar Logo
               <input id="inputCargarLogo" type="file" accept="image/*" class="hidden" />
             </label>
             <button id="btnQuitarLogo" type="button"
@@ -338,32 +344,74 @@
             </button>
           </div>
         </div>
+      </div>
 
-        <div class="pt-4 border-t border-stone-200/30 space-y-2">
-          <label class="texto-suave block text-xs font-bold uppercase text-zinc-500">Clave Pública (Publishable Key) de Supabase</label>
-          <p class="texto-suave text-xs text-zinc-500">
-            Si aún no la pusiste en el código, pégala aquí (debe empezar con <strong>sb_publishable_</strong>).
+      <!-- 3. URL DE SUPABASE -->
+      <div class="panel-tarjeta rounded-2xl border shadow-xs overflow-hidden">
+        <button type="button" data-acordeon="box-url"
+          class="w-full px-5 py-4 flex items-center justify-between text-left font-bold text-sm texto-titulo hover:opacity-90">
+          <span>🔗 URL de Supabase</span>
+          <span class="text-xs opacity-70">Tocar para abrir/cerrar ▾</span>
+        </button>
+        <div id="box-url" class="hidden px-5 pb-5 pt-2 border-t border-stone-200/30 space-y-3">
+          <p class="texto-suave text-xs">
+            Ingresa o actualiza la URL de tu proyecto de Supabase (ejemplo: <code>https://xxxx.supabase.co</code>).
           </p>
           <div class="flex flex-wrap gap-2">
-            <input id="inputPublishableKey" type="password" placeholder="sb_publishable_..."
+            <input id="inputSupabaseUrl" type="text" placeholder="https://xxxx.supabase.co"
               class="campo-entrada flex-1 min-w-[220px] px-3.5 py-2 rounded-xl border text-sm" />
+            <button id="btnGuardarUrl" type="button"
+              class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-600 text-white text-xs font-bold">
+              Guardar URL
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. CLAVE PÚBLICA -->
+      <div class="panel-tarjeta rounded-2xl border shadow-xs overflow-hidden">
+        <button type="button" data-acordeon="box-clave"
+          class="w-full px-5 py-4 flex items-center justify-between text-left font-bold text-sm texto-titulo hover:opacity-90">
+          <span>🔑 Clave Pública (Publishable Key)</span>
+          <span class="text-xs opacity-70">Tocar para abrir/cerrar ▾</span>
+        </button>
+        <div id="box-clave" class="hidden px-5 pb-5 pt-2 border-t border-stone-200/30 space-y-3">
+          <p class="texto-suave text-xs">
+            Pega tu clave pública (debe empezar con <strong>sb_publishable_</strong>). Usa el ojito para revisar si quedó bien escrita.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <div class="relative flex-1 min-w-[220px] flex items-center">
+              <input id="inputPublishableKey" type="password" placeholder="sb_publishable_..."
+                class="campo-entrada w-full px-3.5 py-2 pr-11 rounded-xl border text-sm" />
+              <button type="button" data-ojito="inputPublishableKey" aria-label="Mostrar u ocultar clave pública"
+                class="absolute right-2.5 p-1 text-sm opacity-75 hover:opacity-100 select-none">
+                👁️
+              </button>
+            </div>
             <button id="btnGuardarPublishableKey" type="button"
-              class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">
+              class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
               Guardar Clave
             </button>
           </div>
         </div>
+      </div>
 
-        <div class="pt-4 border-t border-stone-200/30 space-y-2">
-          <label class="texto-suave block text-xs font-bold uppercase text-zinc-500">Porcentaje de Préstamo Personalizado Base (%)</label>
-          <p class="texto-suave text-xs text-zinc-500">
-            Define el porcentaje por defecto para nuevos préstamos o aplícalo a todos los clientes en Supabase.
+      <!-- 5. PORCENTAJE -->
+      <div class="panel-tarjeta rounded-2xl border shadow-xs overflow-hidden">
+        <button type="button" data-acordeon="box-porcentaje"
+          class="w-full px-5 py-4 flex items-center justify-between text-left font-bold text-sm texto-titulo hover:opacity-90">
+          <span>📈 Porcentaje de Préstamo</span>
+          <span class="text-xs opacity-70">Tocar para abrir/cerrar ▾</span>
+        </button>
+        <div id="box-porcentaje" class="hidden px-5 pb-5 pt-2 border-t border-stone-200/30 space-y-3">
+          <p class="texto-suave text-xs">
+            Define el porcentaje mensual base o aplícalo a todos los clientes en Supabase.
           </p>
           <div class="flex flex-wrap gap-2">
             <input id="inputInteresMensual" type="number" step="0.1" min="0" max="100"
               class="campo-entrada w-32 px-3.5 py-2 rounded-xl border text-sm font-semibold" />
             <button id="btnGuardarInteres" type="button"
-              class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">
+              class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
               Guardar %
             </button>
             <button id="btnAplicarATodos" type="button"
@@ -372,50 +420,76 @@
             </button>
           </div>
         </div>
+      </div>
 
-        <div class="pt-4 border-t border-stone-200/30 space-y-2">
-          <div class="texto-suave text-xs font-bold uppercase text-zinc-500">Respaldo de Seguridad (Exportar / Restaurar en Supabase)</div>
+      <!-- 6. RESPALDO -->
+      <div class="panel-tarjeta rounded-2xl border shadow-xs overflow-hidden">
+        <button type="button" data-acordeon="box-respaldo"
+          class="w-full px-5 py-4 flex items-center justify-between text-left font-bold text-sm texto-titulo hover:opacity-90">
+          <span>💾 Respaldo (.json)</span>
+          <span class="text-xs opacity-70">Tocar para abrir/cerrar ▾</span>
+        </button>
+        <div id="box-respaldo" class="hidden px-5 pb-5 pt-2 border-t border-stone-200/30 space-y-3">
+          <p class="texto-suave text-xs">
+            Descarga una copia de seguridad o restaura un archivo `.json` en Supabase.
+          </p>
           <div class="flex flex-wrap gap-2">
             <button id="btnExportarJson" type="button"
               class="px-3.5 py-2 rounded-xl bg-blue-800 hover:bg-blue-700 text-white text-xs font-bold">
-              💾 Descargar Respaldo (.json)
+              Descargar Respaldo (.json)
             </button>
             <label class="campo-entrada px-3.5 py-2 rounded-xl border text-xs font-bold cursor-pointer">
-              📂 Restaurar Respaldo
+              Restaurar Respaldo
               <input id="inputImportarJson" type="file" accept=".json" class="hidden" />
             </label>
           </div>
         </div>
+      </div>
 
-        <form id="formNuevoUsuarioInterno" class="pt-4 border-t border-stone-200/30 space-y-3">
-          <div class="texto-suave text-xs font-bold uppercase text-zinc-500">Crear Nuevo Usuario</div>
-          <input id="nuevoUserNombre" type="text" required placeholder="Usuario"
-            class="campo-entrada w-full px-3.5 py-2 rounded-xl border text-sm" />
-          <input id="nuevoUserClave" type="password" required placeholder="Contraseña"
-            class="campo-entrada w-full px-3.5 py-2 rounded-xl border text-sm" />
-          <input id="nuevoUserPalabra" type="text" required placeholder="Palabra clave de recuperación"
-            class="campo-entrada w-full px-3.5 py-2 rounded-xl border text-sm" />
-          <button type="submit"
-            class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">
-            Agregar Usuario
-          </button>
-        </form>
-
-        <div class="pt-4 border-t border-stone-200/30 space-y-2">
-          <label class="texto-suave block text-xs font-bold uppercase text-zinc-500">Código Maestro para Registro Externo</label>
-          <div class="flex gap-2">
-            <input id="inputCodigoMaestro" type="text"
-              class="campo-entrada flex-1 px-3.5 py-2 rounded-xl border text-sm" />
-            <button id="btnGuardarCodigoMaestro" type="button"
-              class="px-4 py-2 rounded-xl bg-blue-800 hover:bg-blue-700 text-white text-sm font-semibold">
-              Guardar
+      <!-- 7. USUARIOS -->
+      <div class="panel-tarjeta rounded-2xl border shadow-xs overflow-hidden">
+        <button type="button" data-acordeon="box-usuarios"
+          class="w-full px-5 py-4 flex items-center justify-between text-left font-bold text-sm texto-titulo hover:opacity-90">
+          <span>👤 Usuarios y Código Maestro</span>
+          <span class="text-xs opacity-70">Tocar para abrir/cerrar ▾</span>
+        </button>
+        <div id="box-usuarios" class="hidden px-5 pb-5 pt-2 border-t border-stone-200/30 space-y-4">
+          <form id="formNuevoUsuarioInterno" class="space-y-3">
+            <div class="texto-suave text-xs font-bold uppercase">Crear Nuevo Usuario</div>
+            <input id="nuevoUserNombre" type="text" required placeholder="Usuario"
+              class="campo-entrada w-full px-3.5 py-2 rounded-xl border text-sm" />
+            <div class="relative flex items-center">
+              <input id="nuevoUserClave" type="password" required placeholder="Contraseña"
+                class="campo-entrada w-full px-3.5 py-2 pr-11 rounded-xl border text-sm" />
+              <button type="button" data-ojito="nuevoUserClave" aria-label="Mostrar u ocultar contraseña"
+                class="absolute right-2.5 p-1 text-sm opacity-75 hover:opacity-100 select-none">
+                👁️
+              </button>
+            </div>
+            <input id="nuevoUserPalabra" type="text" required placeholder="Palabra clave de recuperación"
+              class="campo-entrada w-full px-3.5 py-2 rounded-xl border text-sm" />
+            <button type="submit"
+              class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
+              Agregar Usuario
             </button>
-          </div>
-        </div>
+          </form>
 
-        <div class="pt-4 border-t border-stone-200/30">
-          <div class="texto-suave text-xs font-bold uppercase text-zinc-500 mb-2">Usuarios Registrados</div>
-          <ul id="listaUsuarios" class="space-y-1.5 text-sm"></ul>
+          <div class="pt-3 border-t border-stone-200/30 space-y-2">
+            <label class="texto-suave block text-xs font-bold uppercase">Código Maestro para Registro Externo</label>
+            <div class="flex gap-2">
+              <input id="inputCodigoMaestro" type="text"
+                class="campo-entrada flex-1 px-3.5 py-2 rounded-xl border text-sm" />
+              <button id="btnGuardarCodigoMaestro" type="button"
+                class="px-4 py-2 rounded-xl bg-blue-800 hover:bg-blue-700 text-white text-xs font-bold">
+                Guardar
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-stone-200/30">
+            <div class="texto-suave text-xs font-bold uppercase mb-2">Usuarios Registrados</div>
+            <ul id="listaUsuarios" class="space-y-1.5 text-sm"></ul>
+          </div>
         </div>
       </div>
     </section>
@@ -430,6 +504,25 @@
     const CFG_KEY = 'credigestion_supabase_cfg_v1';
     const TEMA_LOCAL_KEY = 'credigestion_tema_v1';
     const LOGO_LOCAL_KEY = 'credigestion_logo_v1';
+
+    document.querySelectorAll('[data-acordeon]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const box = document.getElementById(btn.dataset.acordeon);
+        if (box) box.classList.toggle('hidden');
+      });
+    });
+
+    document.querySelectorAll('[data-ojito]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.ojito);
+        if (!input) return;
+        input.type = input.type === 'password' ? 'text' : 'password';
+      });
+    });
+
+    function limpiarUrl(u) {
+      return String(u || '').trim().replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
+    }
 
     let estadoApp = {
       tasa: 50,
@@ -480,7 +573,7 @@
 
     function getSbCreds() {
       const saved = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
-      const url = (SUPABASE_URL_FIJA || saved.url || '').replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
+      const url = limpiarUrl(saved.url || SUPABASE_URL_FIJA);
       const key = (SUPABASE_KEY_FIJA || saved.key || '').trim();
       return { url, key };
     }
@@ -488,7 +581,7 @@
     async function sbApi(tabla, { method = 'GET', query = '', body = null } = {}) {
       const { url, key } = getSbCreds();
       if (!url || !key) {
-        throw new Error('Configura tu Publishable key (sb_publishable_...) para sincronizar con Supabase.');
+        throw new Error('Configura tu URL y Publishable key (sb_publishable_...) en Ajustes.');
       }
       const resp = await fetch(`${url}/rest/v1/${tabla}${query}`, {
         method,
@@ -634,7 +727,7 @@
           await guardarConfigRemota();
           alert('Logo guardado y sincronizado.');
         } catch {
-          alert('Logo guardado en este dispositivo (agrega la columna logo_url en Supabase para compartirlo en todos los equipos).');
+          alert('Logo guardado en este dispositivo.');
         }
       };
       reader.readAsDataURL(file);
@@ -644,6 +737,26 @@
       estadoApp.logoUrl = '';
       aplicarApariencia();
       try { await guardarConfigRemota(); } catch {}
+    });
+
+    document.getElementById('btnGuardarUrl').addEventListener('click', async () => {
+      const limpia = limpiarUrl(document.getElementById('inputSupabaseUrl').value);
+      if (!limpia || !limpia.startsWith('https://')) {
+        alert('Ingresa una URL válida de Supabase (ej. https://xxxx.supabase.co).');
+        return;
+      }
+      const saved = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+      localStorage.setItem(CFG_KEY, JSON.stringify({ ...saved, url: limpia }));
+      document.getElementById('inputSupabaseUrl').value = limpia;
+      try {
+        await cargarTodoDesdeSupabase();
+        actualizarConfigUI();
+        renderUsuarios();
+        renderTodo();
+        alert('URL de Supabase guardada y conectada.');
+      } catch (err) {
+        alert(err.message);
+      }
     });
 
     const sidebar = document.getElementById('sidebar');
@@ -741,12 +854,13 @@
     function actualizarConfigUI() {
       const tasa = getTasa();
       const pct = getInteresBasePct();
+      const { url, key } = getSbCreds();
       document.getElementById('tasaSidebar').textContent = `${fmtBs(tasa)} / $`;
       document.getElementById('interesSidebar').textContent = `${pct}% mensual`;
       document.getElementById('inputTasaDia').value = tasa;
       document.getElementById('inputInteresMensual').value = pct;
       document.getElementById('inputCodigoMaestro').value = estadoApp.codigoMaestro;
-      const { key } = getSbCreds();
+      document.getElementById('inputSupabaseUrl').value = url;
       if (key) document.getElementById('inputPublishableKey').value = key;
     }
 
@@ -958,7 +1072,7 @@
 
       const filasHtml = filas.map(f => `
         <tr class="fila-dividida border-t text-sm">
-          <td class="py-2.5 px-3 font-semibold">${f.mes ? `Mes ${f.mes}` : ''}</td>
+          <td class="py-2.5 px-3 font-semibold">Mes ${f.mes}</td>
           <td class="py-2.5 px-3 font-semibold text-sky-400">${fmtUsd(f.interesPagadoUsd)} <span class="texto-suave text-xs">(${fmtBs(f.interesPagadoUsd * tasa)})</span></td>
           <td class="py-2.5 px-3">
             <span class="px-2.5 py-1 rounded-full text-xs font-bold ${f.estadoInt === 'Pendiente' ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'}">
@@ -987,7 +1101,7 @@
             <div class="texto-suave text-xs">${fmtBs(res.capitalRestanteBs)}</div>
           </div>
           <div class="sub-cuadro p-3.5 rounded-xl bg-sky-50/70 border border-sky-200/80">
-            <div class="text-xs text-sky-500">Interés Pagado</div>
+            <div class="text-xs text-sky-400">Interés Pagado</div>
             <div class="text-base font-bold text-sky-400 mt-0.5">${fmtUsd(res.pagadoInteresUsd)}</div>
             <div class="texto-suave text-xs">${fmtBs(res.pagadoInteresUsd * tasa)}</div>
           </div>
@@ -1121,7 +1235,9 @@
         alert('No uses una clave sb_secret_ en el navegador. Usa la Publishable key (sb_publishable_...).');
         return;
       }
-      localStorage.setItem(CFG_KEY, JSON.stringify({ url: SUPABASE_URL_FIJA, key }));
+      const saved = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+      const url = limpiarUrl(document.getElementById('inputSupabaseUrl').value || saved.url || SUPABASE_URL_FIJA);
+      localStorage.setItem(CFG_KEY, JSON.stringify({ url, key }));
       try {
         await cargarTodoDesdeSupabase();
         actualizarConfigUI();
