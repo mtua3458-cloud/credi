@@ -7,43 +7,124 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-</head>
-<body class="bg-stone-100 text-zinc-800 min-h-screen flex flex-col">
+  <style>
+    /* Modo Claro (por defecto): base gris suave, barra superior gris oscuro y cuadritos limpios */
+    body.tema-claro {
+      background-color: #f5f5f4;
+      color: #27272a;
+    }
+    body.tema-claro .barra-superior {
+      background-color: #27272a;
+      border-color: #3f3f46;
+      color: #f4f4f5;
+    }
+    body.tema-claro .barra-superior .titulo-app {
+      color: #ffffff;
+    }
+    body.tema-claro .panel-tarjeta {
+      background-color: #ffffff;
+      border-color: #e7e5e4;
+      color: #27272a;
+    }
+    body.tema-claro .texto-titulo {
+      color: #18181b;
+    }
+    body.tema-claro .campo-entrada {
+      background-color: #fafaf9;
+      border-color: #d6d3d1;
+      color: #18181b;
+    }
 
-  <!-- Barra Superior -->
-  <header class="bg-white border-b border-stone-200 sticky top-0 z-30 shadow-xs">
+    /* Modo Oscuro: todo negro con azul oscuro y acentos en azul cian/índigo */
+    body.tema-oscuro {
+      background-color: #05070c;
+      color: #e2e8f0;
+    }
+    body.tema-oscuro .barra-superior {
+      background-color: #070c16;
+      border-color: #172544;
+      color: #f8fafc;
+    }
+    body.tema-oscuro .barra-superior .titulo-app {
+      color: #ffffff;
+    }
+    body.tema-oscuro .panel-tarjeta {
+      background-color: #0b1324;
+      border-color: #17294b;
+      color: #e2e8f0;
+    }
+    body.tema-oscuro .texto-titulo {
+      color: #f8fafc;
+    }
+    body.tema-oscuro .texto-suave {
+      color: #94a3b8;
+    }
+    body.tema-oscuro .campo-entrada {
+      background-color: #060b14;
+      border-color: #1d325a;
+      color: #f8fafc;
+    }
+    body.tema-oscuro .sub-cuadro {
+      background-color: #08101f !important;
+      border-color: #192d52 !important;
+      color: #e2e8f0 !important;
+    }
+    body.tema-oscuro .tabla-cabecera {
+      background-color: #091224 !important;
+      border-color: #192d52 !important;
+      color: #93c5fd !important;
+    }
+    body.tema-oscuro .fila-dividida {
+      border-color: #13223e !important;
+    }
+    body.tema-oscuro .sidebar-panel {
+      background-color: #091120;
+      border-color: #17294b;
+      color: #e2e8f0;
+    }
+  </style>
+</head>
+<body class="tema-claro min-h-screen flex flex-col transition-colors duration-200">
+
+  <header class="barra-superior border-b sticky top-0 z-30 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <button id="btnToggleMenu" type="button" aria-label="Menú"
-          class="p-2 rounded-xl border border-stone-200 bg-stone-50 hover:bg-stone-100 text-zinc-800 font-bold">
+          class="p-2 rounded-xl border border-zinc-600 bg-zinc-700/80 hover:bg-zinc-600 text-white font-bold">
           ☰
         </button>
-        <span class="text-xl font-bold text-zinc-900">CrediGestión</span>
+
+        <div class="w-9 h-9 rounded-xl bg-zinc-700 border border-zinc-600 flex items-center justify-center overflow-hidden shrink-0">
+          <span class="logo-texto text-xs font-extrabold text-sky-300">CG</span>
+          <img src="" alt="Logo" class="logo-img hidden w-full h-full object-contain p-0.5" />
+        </div>
+
+        <span class="titulo-app text-xl font-bold tracking-tight">CrediGestión</span>
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3">
         <button id="btnNotificaciones" type="button"
-          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100">
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-950/80 text-sky-200 border border-sky-700/60 hover:bg-sky-900">
           🔔 Alertas
         </button>
-        <span id="badgeUsuario" class="hidden sm:inline-block text-xs font-semibold px-3 py-1.5 rounded-xl bg-stone-100 text-zinc-700 border border-stone-200"></span>
+        <span id="badgeUsuario" class="hidden sm:inline-block text-xs font-semibold px-3 py-1.5 rounded-xl bg-zinc-700/80 text-zinc-100 border border-zinc-600"></span>
         <button id="btnSalir" type="button"
-          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-950/80 text-rose-200 border border-rose-700/60 hover:bg-rose-900">
           Salir
         </button>
       </div>
     </div>
   </header>
 
-  <div id="overlayMenu" class="fixed inset-0 bg-zinc-900/40 z-30 hidden"></div>
+  <div id="overlayMenu" class="fixed inset-0 bg-black/50 z-30 hidden"></div>
 
   <aside id="sidebar"
-    class="fixed inset-y-0 left-0 z-40 w-72 bg-white border-r border-stone-200 transform -translate-x-full transition-transform duration-200 flex flex-col justify-between p-4 shadow-xl">
+    class="sidebar-panel fixed inset-y-0 left-0 z-40 w-72 bg-white border-r border-stone-200 transform -translate-x-full transition-transform duration-200 flex flex-col justify-between p-4 shadow-xl">
     <div class="space-y-2">
-      <div class="flex items-center justify-between px-2 pb-2 border-b border-stone-100">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Navegación</span>
+      <div class="flex items-center justify-between px-2 pb-2 border-b border-stone-200/40">
+        <span class="text-[11px] font-bold uppercase tracking-wider opacity-60">Navegación</span>
         <button id="btnCerrarSidebar" type="button" aria-label="Cerrar menú"
-          class="text-xs font-bold text-zinc-500 hover:text-zinc-900 px-2 py-1 rounded-lg hover:bg-stone-100">
+          class="text-xs font-bold opacity-70 hover:opacity-100 px-2 py-1 rounded-lg">
           ✕
         </button>
       </div>
@@ -54,29 +135,29 @@
       </button>
 
       <button data-seccion="datos-cliente" type="button"
-        class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-zinc-700 hover:bg-stone-100">
+        class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold opacity-85 hover:opacity-100">
         📁 Datos de Cliente
       </button>
 
       <a href="cliente.html"
-        class="block w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-zinc-700 hover:bg-stone-100">
+        class="block w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold opacity-85 hover:opacity-100">
         ➕ Gestión de Clientes
       </a>
 
       <button data-seccion="calculadora" type="button"
-        class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-zinc-700 hover:bg-stone-100">
+        class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold opacity-85 hover:opacity-100">
         💱 Calculadora Bs. / $
       </button>
 
       <button data-seccion="ajustes" type="button"
-        class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-zinc-700 hover:bg-stone-100">
+        class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold opacity-85 hover:opacity-100">
         ⚙️ Ajustes y Usuarios
       </button>
     </div>
 
-    <div class="pt-4 border-t border-stone-100 text-xs text-zinc-500 space-y-1">
-      <div>Interés base: <strong id="interesSidebar" class="text-zinc-800">7% mensual</strong></div>
-      <div>Tasa activa: <strong id="tasaSidebar" class="text-emerald-700">Bs. 0,00 / $</strong></div>
+    <div class="pt-4 border-t border-stone-200/40 text-xs opacity-75 space-y-1">
+      <div>Interés base: <strong id="interesSidebar">7% mensual</strong></div>
+      <div>Tasa activa: <strong id="tasaSidebar" class="text-emerald-500">Bs. 0,00 / $</strong></div>
     </div>
   </aside>
 
@@ -84,54 +165,54 @@
 
     <!-- SECCIÓN 1: ESTADÍSTICAS -->
     <section id="sec-estadisticas" class="space-y-6">
-      <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-xs">
+      <div class="panel-tarjeta rounded-2xl border p-4 shadow-xs">
         <div class="relative">
-          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400">🔍</span>
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 opacity-60">🔍</span>
           <input id="buscadorRapido" type="text"
             placeholder="Buscar cliente por nombre, cédula, fecha o monto..."
-            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 text-sm" />
+            class="campo-entrada w-full pl-10 pr-4 py-2.5 rounded-xl border focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm" />
         </div>
-        <div id="resultadosBuscador" class="mt-2 divide-y divide-stone-100 hidden"></div>
+        <div id="resultadosBuscador" class="mt-2 divide-y divide-stone-200/30 hidden"></div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-xs">
-          <div class="text-xs font-semibold text-zinc-500">Capital Prestado</div>
-          <div id="kpiPrestadoUsd" class="text-xl font-bold text-zinc-900 mt-1">$0.00</div>
-          <div id="kpiPrestadoBs" class="text-xs text-zinc-500 mt-0.5">Bs. 0,00</div>
+        <div class="panel-tarjeta p-4 rounded-2xl border shadow-xs">
+          <div class="texto-suave text-xs font-semibold text-zinc-500">Capital Prestado</div>
+          <div id="kpiPrestadoUsd" class="texto-titulo text-xl font-bold mt-1">$0.00</div>
+          <div id="kpiPrestadoBs" class="texto-suave text-xs text-zinc-500 mt-0.5">Bs. 0,00</div>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-emerald-200/80 shadow-xs">
-          <div class="text-xs font-semibold text-emerald-700">Total Abonado</div>
-          <div id="kpiRecuperadoUsd" class="text-xl font-bold text-emerald-700 mt-1">$0.00</div>
-          <div id="kpiRecuperadoBs" class="text-xs text-zinc-500 mt-0.5">Bs. 0,00</div>
+        <div class="panel-tarjeta p-4 rounded-2xl border border-emerald-500/40 shadow-xs">
+          <div class="text-xs font-semibold text-emerald-500">Total Abonado</div>
+          <div id="kpiRecuperadoUsd" class="text-xl font-bold text-emerald-500 mt-1">$0.00</div>
+          <div id="kpiRecuperadoBs" class="texto-suave text-xs text-zinc-500 mt-0.5">Bs. 0,00</div>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-amber-200/80 shadow-xs">
-          <div class="text-xs font-semibold text-amber-800">Saldo Pendiente</div>
-          <div id="kpiPendienteUsd" class="text-xl font-bold text-amber-700 mt-1">$0.00</div>
-          <div id="kpiPendienteBs" class="text-xs text-zinc-500 mt-0.5">Bs. 0,00</div>
+        <div class="panel-tarjeta p-4 rounded-2xl border border-sky-500/40 shadow-xs">
+          <div class="text-xs font-semibold text-sky-400">Saldo Pendiente</div>
+          <div id="kpiPendienteUsd" class="text-xl font-bold text-sky-400 mt-1">$0.00</div>
+          <div id="kpiPendienteBs" class="texto-suave text-xs text-zinc-500 mt-0.5">Bs. 0,00</div>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-xs">
-          <div class="text-xs font-semibold text-zinc-500">Clientes Activos</div>
-          <div id="kpiClientes" class="text-xl font-bold text-zinc-900 mt-1">0</div>
-          <div id="kpiVencimientos" class="text-xs text-rose-600 font-medium mt-0.5">0 vencen hoy o mañana</div>
+        <div class="panel-tarjeta p-4 rounded-2xl border shadow-xs">
+          <div class="texto-suave text-xs font-semibold text-zinc-500">Clientes Activos</div>
+          <div id="kpiClientes" class="texto-titulo text-xl font-bold mt-1">0</div>
+          <div id="kpiVencimientos" class="text-xs text-rose-500 font-medium mt-0.5">0 vencen hoy o mañana</div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
-          <h2 class="text-base font-bold text-zinc-900 mb-4">Distribución de Cartera</h2>
+        <div class="panel-tarjeta p-5 rounded-2xl border shadow-xs">
+          <h2 class="texto-titulo text-base font-bold mb-4">Distribución de Cartera</h2>
           <div class="h-64 flex items-center justify-center">
             <canvas id="graficoCartera"></canvas>
           </div>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs flex flex-col">
+        <div class="panel-tarjeta p-5 rounded-2xl border shadow-xs flex flex-col">
           <div class="flex items-center justify-between mb-3">
-            <h2 class="text-base font-bold text-zinc-900">Alertas de Vencimiento</h2>
-            <span class="text-xs text-zinc-500">Aviso 1 día antes y mismo día</span>
+            <h2 class="texto-titulo text-base font-bold">Alertas de Vencimiento</h2>
+            <span class="texto-suave text-xs text-zinc-500">Aviso 1 día antes y mismo día</span>
           </div>
           <div id="listaAlertas" class="space-y-2.5 overflow-y-auto max-h-64 pr-1">
-            <p class="text-sm text-zinc-400">Sin vencimientos próximos.</p>
+            <p class="texto-suave text-sm text-zinc-400">Sin vencimientos próximos.</p>
           </div>
         </div>
       </div>
@@ -139,11 +220,11 @@
 
     <!-- SECCIÓN 2: DATOS DE CLIENTE -->
     <section id="sec-datos-cliente" class="hidden space-y-6">
-      <div class="bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs space-y-4">
+      <div class="panel-tarjeta p-5 sm:p-6 rounded-2xl border shadow-xs space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-lg font-bold text-zinc-900">Datos de Cliente — Pagos y Deudas por Mes</h2>
-            <p class="text-xs text-zinc-500">Busca un cliente para consultar lo pagado mes a mes, descargar su estado de cuenta en PDF o copiar el cobro.</p>
+            <h2 class="texto-titulo text-lg font-bold">Datos de Cliente — Pagos y Deudas por Mes</h2>
+            <p class="texto-suave text-xs text-zinc-500">Busca un cliente para consultar lo pagado mes a mes, descargar su estado de cuenta en PDF o copiar el cobro.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button id="btnDescargarPdf" type="button" disabled
@@ -151,7 +232,7 @@
               📄 Descargar PDF
             </button>
             <button id="btnCopiarCobro" type="button" disabled
-              class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 disabled:opacity-40 border border-amber-300 text-amber-900 text-xs font-bold">
+              class="px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-600 disabled:opacity-40 text-white text-xs font-bold">
               📋 Copiar Cobro
             </button>
           </div>
@@ -159,37 +240,37 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div class="relative">
-            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400">🔍</span>
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 opacity-60">🔍</span>
             <input id="buscarDatosCliente" type="text" placeholder="Buscar por nombre o cédula..."
-              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              class="campo-entrada w-full pl-10 pr-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
           </div>
           <select id="selectDatosCliente"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-sm font-semibold text-zinc-900">
+            class="campo-entrada w-full px-3.5 py-2.5 rounded-xl border text-sm font-semibold">
             <option value="">— Selecciona un cliente —</option>
           </select>
         </div>
       </div>
 
-      <div id="detalleDatosCliente" class="hidden bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs space-y-6"></div>
+      <div id="detalleDatosCliente" class="panel-tarjeta hidden p-5 sm:p-6 rounded-2xl border shadow-xs space-y-6"></div>
     </section>
 
     <!-- SECCIÓN 3: CALCULADORA -->
     <section id="sec-calculadora" class="hidden space-y-6">
-      <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-xs max-w-2xl">
-        <h2 class="text-lg font-bold text-zinc-900 mb-1">Calculadora Bolívares ↔ Dólares</h2>
-        <p class="text-xs text-zinc-500 mb-4">
-          Consulta la referencia en AlCambio y ancla la tasa del día aquí para actualizar conversiones en toda la aplicación.
+      <div class="panel-tarjeta p-6 rounded-2xl border shadow-xs max-w-2xl">
+        <h2 class="texto-titulo text-lg font-bold mb-1">Calculadora Bolívares ↔ Dólares</h2>
+        <p class="texto-suave text-xs text-zinc-500 mb-4">
+          Consulta la referencia en AlCambio y guarda la tasa del día aquí para actualizarla en toda la base de datos.
         </p>
 
         <div class="mb-4">
-          <label class="block text-xs font-semibold uppercase text-zinc-500 mb-1">
+          <label class="texto-suave block text-xs font-semibold uppercase text-zinc-500 mb-1">
             Tasa de Referencia (Bs. por $1 — AlCambio)
           </label>
           <div class="flex flex-wrap items-center gap-2">
             <input id="inputTasaDia" type="number" step="0.01" min="0.01"
-              class="w-48 px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-300 text-zinc-900 font-semibold" />
+              class="campo-entrada w-48 px-3.5 py-2 rounded-xl border font-semibold" />
             <a href="https://alcambio.app/" target="_blank" rel="noopener noreferrer"
-              class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-semibold text-emerald-800">
+              class="px-3.5 py-2 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/40 text-xs font-semibold text-emerald-500">
               Ver en AlCambio ↗
             </a>
           </div>
@@ -197,172 +278,231 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-semibold uppercase text-zinc-500 mb-1">Bolívares (Bs.)</label>
+            <label class="texto-suave block text-xs font-semibold uppercase text-zinc-500 mb-1">Bolívares (Bs.)</label>
             <input id="calcBs" type="number" step="0.01" placeholder="0.00"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-zinc-900 text-lg font-semibold" />
+              class="campo-entrada w-full px-3.5 py-2.5 rounded-xl border text-lg font-semibold" />
           </div>
           <div>
-            <label class="block text-xs font-semibold uppercase text-zinc-500 mb-1">Dólares ($)</label>
+            <label class="texto-suave block text-xs font-semibold uppercase text-zinc-500 mb-1">Dólares ($)</label>
             <input id="calcUsd" type="number" step="0.01" placeholder="0.00"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-zinc-900 text-lg font-semibold" />
+              class="campo-entrada w-full px-3.5 py-2.5 rounded-xl border text-lg font-semibold" />
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SECCIÓN 4: AJUSTES Y SUPABASE -->
+    <!-- SECCIÓN 4: AJUSTES Y USUARIOS -->
     <section id="sec-ajustes" class="hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-xs space-y-5">
-          <h2 class="text-lg font-bold text-zinc-900">Porcentaje Personalizado, Respaldo y Usuarios</h2>
+      <div class="panel-tarjeta p-6 rounded-2xl border shadow-xs space-y-5 max-w-3xl">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="texto-titulo text-lg font-bold">Tema, Logo, Porcentaje, Respaldo y Usuarios</h2>
+          <span id="estadoSupabase" class="text-xs font-semibold text-emerald-500"></span>
+        </div>
 
-          <div class="space-y-2">
-            <label class="block text-xs font-bold uppercase text-zinc-500">Porcentaje de Préstamo Personalizado Base (%)</label>
-            <p class="text-xs text-zinc-500">
-              Define el porcentaje por defecto para nuevos préstamos o aplícalo a todos los clientes registrados.
-            </p>
-            <div class="flex flex-wrap gap-2">
-              <input id="inputInteresMensual" type="number" step="0.1" min="0" max="100"
-                class="w-32 px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-300 text-sm font-semibold" />
-              <button id="btnGuardarInteres" type="button"
-                class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">
-                Guardar %
-              </button>
-              <button id="btnAplicarATodos" type="button"
-                class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold">
-                Aplicar a todos los clientes
-              </button>
-            </div>
-          </div>
-
-          <div class="pt-4 border-t border-stone-100 space-y-2">
-            <div class="text-xs font-bold uppercase text-zinc-500">Respaldo de Seguridad (Exportar / Restaurar)</div>
-            <div class="flex flex-wrap gap-2">
-              <button id="btnExportarJson" type="button"
-                class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold">
-                💾 Descargar Respaldo (.json)
-              </button>
-              <label class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-300 text-zinc-800 text-xs font-bold cursor-pointer">
-                📂 Restaurar Respaldo
-                <input id="inputImportarJson" type="file" accept=".json" class="hidden" />
-              </label>
-            </div>
-          </div>
-
-          <form id="formNuevoUsuarioInterno" class="pt-4 border-t border-stone-100 space-y-3">
-            <div class="text-xs font-bold uppercase text-zinc-500">Crear Nuevo Usuario</div>
-            <input id="nuevoUserNombre" type="text" required placeholder="Usuario"
-              class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-300 text-sm" />
-            <input id="nuevoUserClave" type="password" required placeholder="Contraseña"
-              class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-300 text-sm" />
-            <input id="nuevoUserPalabra" type="text" required placeholder="Palabra clave de recuperación"
-              class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-300 text-sm" />
-            <button type="submit"
-              class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">
-              Agregar Usuario
+        <!-- SELECTOR DE TEMA: CLARO / OSCURO -->
+        <div class="pt-2 border-t border-stone-200/30 space-y-2">
+          <div class="texto-suave text-xs font-bold uppercase text-zinc-500">Tema de la Aplicación</div>
+          <p class="texto-suave text-xs text-zinc-500">
+            Elige entre <strong>Claro</strong> (base gris, cabecera gris oscuro y tarjetas limpias) u <strong>Oscuro</strong> (negro con azul oscuro y acentos azules).
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnTemaClaro" type="button"
+              class="px-4 py-2 rounded-xl border text-xs font-bold transition">
+              ☀️ Modo Claro
             </button>
-          </form>
-
-          <div class="pt-4 border-t border-stone-100 space-y-2">
-            <label class="block text-xs font-bold uppercase text-zinc-500">Código Maestro para Registro Externo</label>
-            <div class="flex gap-2">
-              <input id="inputCodigoMaestro" type="text"
-                class="flex-1 px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-300 text-sm" />
-              <button id="btnGuardarCodigoMaestro" type="button"
-                class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-semibold">
-                Guardar
-              </button>
-            </div>
-          </div>
-
-          <div class="pt-4 border-t border-stone-100">
-            <div class="text-xs font-bold uppercase text-zinc-500 mb-2">Usuarios Registrados</div>
-            <ul id="listaUsuarios" class="space-y-1.5 text-sm"></ul>
+            <button id="btnTemaOscuro" type="button"
+              class="px-4 py-2 rounded-xl border text-xs font-bold transition">
+              🌙 Modo Oscuro (Negro / Azul Oscuro)
+            </button>
           </div>
         </div>
 
-        <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-xs space-y-4">
-          <h2 class="text-lg font-bold text-zinc-900">Conexión con Supabase</h2>
-          <p class="text-xs text-zinc-500">
-            Usa la <strong>Project URL</strong> y la <strong>Publishable key</strong> de tu proyecto Supabase para sincronizar usuarios, tasa y clientes entre dispositivos.
+        <!-- CARGAR LOGO PERSONALIZADO MULTIPLATAFORMA -->
+        <div class="pt-4 border-t border-stone-200/30 space-y-3">
+          <div class="texto-suave text-xs font-bold uppercase text-zinc-500">Logo Personalizado (PC y Teléfono)</div>
+          <p class="texto-suave text-xs text-zinc-500">
+            Sube una imagen de tu logo desde este dispositivo para mostrarlo en el inicio, la barra superior y la gestión de clientes en cualquier equipo.
           </p>
-          <div>
-            <label class="block text-xs font-semibold uppercase text-zinc-500 mb-1">Supabase Project URL</label>
-            <input id="sbUrl" type="text" placeholder="https://tu-proyecto.supabase.co"
-              class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-300 text-sm" />
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="w-14 h-14 rounded-2xl border border-stone-300/40 flex items-center justify-center overflow-hidden bg-slate-900/40">
+              <span class="logo-texto text-sm font-extrabold text-sky-400">CG</span>
+              <img src="" alt="Vista previa del logo" class="logo-img hidden w-full h-full object-contain p-1" />
+            </div>
+            <label class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-600 text-white text-xs font-bold cursor-pointer">
+              🖼️ Cargar Logo
+              <input id="inputCargarLogo" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="btnQuitarLogo" type="button"
+              class="px-3.5 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-700/50 text-xs font-bold">
+              Quitar Logo
+            </button>
           </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase text-zinc-500 mb-1">Supabase Publishable Key</label>
-            <input id="sbKey" type="password" placeholder="sb_publishable_..."
-              class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-300 text-sm" />
-          </div>
+        </div>
+
+        <div class="pt-4 border-t border-stone-200/30 space-y-2">
+          <label class="texto-suave block text-xs font-bold uppercase text-zinc-500">Clave Pública (Publishable Key) de Supabase</label>
+          <p class="texto-suave text-xs text-zinc-500">
+            Si aún no la pusiste en el código, pégala aquí (debe empezar con <strong>sb_publishable_</strong>).
+          </p>
           <div class="flex flex-wrap gap-2">
-            <button id="btnGuardarSupabase" type="button"
+            <input id="inputPublishableKey" type="password" placeholder="sb_publishable_..."
+              class="campo-entrada flex-1 min-w-[220px] px-3.5 py-2 rounded-xl border text-sm" />
+            <button id="btnGuardarPublishableKey" type="button"
               class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">
-              Guardar y Sincronizar
-            </button>
-            <button id="btnSubirLocalASupabase" type="button"
-              class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-300 text-zinc-800 text-sm font-semibold">
-              Subir Datos Locales a Supabase
+              Guardar Clave
             </button>
           </div>
-          <div id="estadoSupabase" class="text-xs font-medium text-zinc-500"></div>
+        </div>
+
+        <div class="pt-4 border-t border-stone-200/30 space-y-2">
+          <label class="texto-suave block text-xs font-bold uppercase text-zinc-500">Porcentaje de Préstamo Personalizado Base (%)</label>
+          <p class="texto-suave text-xs text-zinc-500">
+            Define el porcentaje por defecto para nuevos préstamos o aplícalo a todos los clientes en Supabase.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <input id="inputInteresMensual" type="number" step="0.1" min="0" max="100"
+              class="campo-entrada w-32 px-3.5 py-2 rounded-xl border text-sm font-semibold" />
+            <button id="btnGuardarInteres" type="button"
+              class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">
+              Guardar %
+            </button>
+            <button id="btnAplicarATodos" type="button"
+              class="px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold">
+              Aplicar a todos los clientes
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-stone-200/30 space-y-2">
+          <div class="texto-suave text-xs font-bold uppercase text-zinc-500">Respaldo de Seguridad (Exportar / Restaurar en Supabase)</div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnExportarJson" type="button"
+              class="px-3.5 py-2 rounded-xl bg-blue-800 hover:bg-blue-700 text-white text-xs font-bold">
+              💾 Descargar Respaldo (.json)
+            </button>
+            <label class="campo-entrada px-3.5 py-2 rounded-xl border text-xs font-bold cursor-pointer">
+              📂 Restaurar Respaldo
+              <input id="inputImportarJson" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <form id="formNuevoUsuarioInterno" class="pt-4 border-t border-stone-200/30 space-y-3">
+          <div class="texto-suave text-xs font-bold uppercase text-zinc-500">Crear Nuevo Usuario</div>
+          <input id="nuevoUserNombre" type="text" required placeholder="Usuario"
+            class="campo-entrada w-full px-3.5 py-2 rounded-xl border text-sm" />
+          <input id="nuevoUserClave" type="password" required placeholder="Contraseña"
+            class="campo-entrada w-full px-3.5 py-2 rounded-xl border text-sm" />
+          <input id="nuevoUserPalabra" type="text" required placeholder="Palabra clave de recuperación"
+            class="campo-entrada w-full px-3.5 py-2 rounded-xl border text-sm" />
+          <button type="submit"
+            class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">
+            Agregar Usuario
+          </button>
+        </form>
+
+        <div class="pt-4 border-t border-stone-200/30 space-y-2">
+          <label class="texto-suave block text-xs font-bold uppercase text-zinc-500">Código Maestro para Registro Externo</label>
+          <div class="flex gap-2">
+            <input id="inputCodigoMaestro" type="text"
+              class="campo-entrada flex-1 px-3.5 py-2 rounded-xl border text-sm" />
+            <button id="btnGuardarCodigoMaestro" type="button"
+              class="px-4 py-2 rounded-xl bg-blue-800 hover:bg-blue-700 text-white text-sm font-semibold">
+              Guardar
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-stone-200/30">
+          <div class="texto-suave text-xs font-bold uppercase text-zinc-500 mb-2">Usuarios Registrados</div>
+          <ul id="listaUsuarios" class="space-y-1.5 text-sm"></ul>
         </div>
       </div>
     </section>
   </main>
 
   <script>
-    const KEYS = {
-      USUARIOS: 'credigestion_usuarios_v1',
-      CODIGO_MAESTRO: 'credigestion_codigo_maestro_v1',
-      SESION_ACTIVA: 'credigestion_sesion_activa_v1',
-      CLIENTES: 'credigestion_clientes_v1',
-      TASA: 'credigestion_tasa_v1',
-      INTERES: 'credigestion_interes_mensual_v1',
-      SUPABASE_CFG: 'credigestion_supabase_cfg_v1'
+    const SUPABASE_URL_FIJA = 'https://grntdobifgmhxmstejik.supabase.co';
+    // Coloca aquí tu Publishable key (sb_publishable_...) o configúrala en Ajustes
+    const SUPABASE_KEY_FIJA = '';
+
+    const SESION_KEY = 'credigestion_sesion_activa_v1';
+    const CFG_KEY = 'credigestion_supabase_cfg_v1';
+    const TEMA_LOCAL_KEY = 'credigestion_tema_v1';
+    const LOGO_LOCAL_KEY = 'credigestion_logo_v1';
+
+    let estadoApp = {
+      tasa: 50,
+      interesMensual: 7,
+      codigoMaestro: 'ADMIN2026',
+      tema: localStorage.getItem(TEMA_LOCAL_KEY) || 'claro',
+      logoUrl: localStorage.getItem(LOGO_LOCAL_KEY) || '',
+      clientes: [],
+      usuarios: []
     };
 
-    const sesion = localStorage.getItem(KEYS.SESION_ACTIVA);
-    const usuariosLocal = JSON.parse(localStorage.getItem(KEYS.USUARIOS) || '[]');
-    if (!sesion || !usuariosLocal.some(u => u.usuario === sesion)) {
-      window.location.href = 'index.html';
+    function aplicarApariencia() {
+      const esOscuro = estadoApp.tema === 'oscuro';
+      document.body.classList.toggle('tema-oscuro', esOscuro);
+      document.body.classList.toggle('tema-claro', !esOscuro);
+      localStorage.setItem(TEMA_LOCAL_KEY, estadoApp.tema);
+
+      const btnClaro = document.getElementById('btnTemaClaro');
+      const btnOscuro = document.getElementById('btnTemaOscuro');
+      if (btnClaro && btnOscuro) {
+        btnClaro.className = !esOscuro
+          ? 'px-4 py-2 rounded-xl bg-zinc-800 text-white border border-zinc-700 text-xs font-bold transition'
+          : 'px-4 py-2 rounded-xl bg-[#091326] text-slate-300 border border-blue-900/70 text-xs font-bold transition';
+        btnOscuro.className = esOscuro
+          ? 'px-4 py-2 rounded-xl bg-blue-700 text-white border border-sky-400/60 text-xs font-bold transition shadow-md'
+          : 'px-4 py-2 rounded-xl bg-stone-100 text-zinc-700 border border-stone-300 text-xs font-bold transition';
+      }
+
+      const finalLogo = estadoApp.logoUrl || localStorage.getItem(LOGO_LOCAL_KEY) || '';
+      if (finalLogo) localStorage.setItem(LOGO_LOCAL_KEY, finalLogo);
+      else localStorage.removeItem(LOGO_LOCAL_KEY);
+
+      document.querySelectorAll('.logo-img').forEach(img => {
+        if (finalLogo) {
+          img.src = finalLogo;
+          img.classList.remove('hidden');
+        } else {
+          img.src = '';
+          img.classList.add('hidden');
+        }
+      });
+      document.querySelectorAll('.logo-texto').forEach(txt => {
+        txt.classList.toggle('hidden', Boolean(finalLogo));
+      });
     }
 
-    document.getElementById('badgeUsuario').textContent = `Usuario: ${sesion}`;
-    document.getElementById('btnSalir').addEventListener('click', () => {
-      localStorage.removeItem(KEYS.SESION_ACTIVA);
-      window.location.href = 'index.html';
-    });
+    aplicarApariencia();
 
-    // Cliente REST ligero para Supabase
-    function getSbCfg() {
-      return JSON.parse(localStorage.getItem(KEYS.SUPABASE_CFG) || '{}');
+    function getSbCreds() {
+      const saved = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+      const url = (SUPABASE_URL_FIJA || saved.url || '').replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
+      const key = (SUPABASE_KEY_FIJA || saved.key || '').trim();
+      return { url, key };
     }
 
-    function tieneSupabase() {
-      const cfg = getSbCfg();
-      return Boolean(cfg.url && cfg.key);
-    }
-
-    async function sbRequest(tabla, { method = 'GET', query = '', body = null } = {}) {
-      const cfg = getSbCfg();
-      if (!cfg.url || !cfg.key) return null;
-      const baseUrl = cfg.url.replace(/\/+$/, '');
-      const url = `${baseUrl}/rest/v1/${tabla}${query}`;
-      const headers = {
-        'apikey': cfg.key,
-        'Authorization': `Bearer ${cfg.key}`,
-        'Content-Type': 'application/json',
-        'Prefer': 'return=representation,resolution=merge-duplicates'
-      };
-      const resp = await fetch(url, {
+    async function sbApi(tabla, { method = 'GET', query = '', body = null } = {}) {
+      const { url, key } = getSbCreds();
+      if (!url || !key) {
+        throw new Error('Configura tu Publishable key (sb_publishable_...) para sincronizar con Supabase.');
+      }
+      const resp = await fetch(`${url}/rest/v1/${tabla}${query}`, {
         method,
-        headers,
+        headers: {
+          'apikey': key,
+          'Authorization': `Bearer ${key}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=representation,resolution=merge-duplicates'
+        },
         body: body ? JSON.stringify(body) : null
       });
       if (!resp.ok) {
-        throw new Error(`Supabase ${tabla} (${resp.status})`);
+        const errTxt = await resp.text();
+        throw new Error(`Error Supabase (${resp.status}): ${errTxt}`);
       }
       const txt = await resp.text();
       return txt ? JSON.parse(txt) : [];
@@ -376,7 +516,7 @@
         fecha_prestamo: c.fechaPrestamo,
         monto_usd: Number(c.montoUsd) || 0,
         monto_bs: Number(c.montoBs) || 0,
-        porcentaje: Number(c.porcentaje) || 7,
+        porcentaje: Number(c.porcentaje) ?? estadoApp.interesMensual,
         descripcion: c.descripcion || '',
         pagos_interes: c.pagosInteres || [],
         abonos_capital: c.abonosCapital || [],
@@ -392,66 +532,119 @@
         fechaPrestamo: r.fecha_prestamo,
         montoUsd: Number(r.monto_usd) || 0,
         montoBs: Number(r.monto_bs) || 0,
-        porcentaje: Number(r.porcentaje) || 7,
+        porcentaje: Number(r.porcentaje) ?? 7,
         descripcion: r.descripcion || '',
         pagosInteres: Array.isArray(r.pagos_interes) ? r.pagos_interes : [],
         abonosCapital: Array.isArray(r.abonos_capital) ? r.abonos_capital : []
       };
     }
 
-    async function guardarConfigSupabase() {
-      if (!tieneSupabase()) return;
-      await sbRequest('configuracion?on_conflict=id', {
-        method: 'POST',
-        body: [{
-          id: 'global',
-          tasa: getTasa(),
-          interes_mensual: getInteresBasePct(),
-          codigo_maestro: localStorage.getItem(KEYS.CODIGO_MAESTRO) || 'ADMIN2026',
-          actualizado_en: new Date().toISOString()
-        }]
-      });
+    async function guardarConfigRemota() {
+      const payloadBase = {
+        id: 'global',
+        tasa: estadoApp.tasa,
+        interes_mensual: estadoApp.interesMensual,
+        codigo_maestro: estadoApp.codigoMaestro,
+        actualizado_en: new Date().toISOString()
+      };
+      try {
+        await sbApi('configuracion?on_conflict=id', {
+          method: 'POST',
+          body: [{
+            ...payloadBase,
+            tema: estadoApp.tema,
+            logo_url: estadoApp.logoUrl
+          }]
+        });
+      } catch {
+        await sbApi('configuracion?on_conflict=id', {
+          method: 'POST',
+          body: [payloadBase]
+        });
+      }
     }
 
-    async function guardarClienteSupabase(cliente) {
-      if (!tieneSupabase()) return;
-      await sbRequest('clientes?on_conflict=id', {
-        method: 'POST',
-        body: [mapClienteToRow(cliente)]
-      });
+    async function cargarTodoDesdeSupabase() {
+      let cfgRows = [];
+      try {
+        cfgRows = await sbApi('configuracion', { query: '?id=eq.global&select=*' });
+      } catch {
+        cfgRows = await sbApi('configuracion', { query: '?id=eq.global&select=tasa,interes_mensual,codigo_maestro' });
+      }
+
+      const [usrRows, cliRows] = await Promise.all([
+        sbApi('usuarios', { query: '?select=usuario,rol,creado_en' }),
+        sbApi('clientes', { query: '?select=*&order=creado_en.desc' })
+      ]);
+
+      if (cfgRows && cfgRows[0]) {
+        estadoApp.tasa = Number(cfgRows[0].tasa) > 0 ? Number(cfgRows[0].tasa) : 50;
+        estadoApp.interesMensual = Number(cfgRows[0].interes_mensual) >= 0 ? Number(cfgRows[0].interes_mensual) : 7;
+        estadoApp.codigoMaestro = cfgRows[0].codigo_maestro || 'ADMIN2026';
+        if (cfgRows[0].tema === 'claro' || cfgRows[0].tema === 'oscuro') {
+          estadoApp.tema = cfgRows[0].tema;
+        }
+        if (typeof cfgRows[0].logo_url === 'string' && cfgRows[0].logo_url) {
+          estadoApp.logoUrl = cfgRows[0].logo_url;
+        }
+      }
+      aplicarApariencia();
+      estadoApp.usuarios = Array.isArray(usrRows) ? usrRows : [];
+      estadoApp.clientes = Array.isArray(cliRows) ? cliRows.map(mapRowToCliente) : [];
+      document.getElementById('estadoSupabase').textContent = '● Conectado a Supabase';
     }
 
-    async function sincronizarDesdeSupabase() {
-      const estadoEl = document.getElementById('estadoSupabase');
-      if (!tieneSupabase()) {
-        estadoEl.textContent = 'Modo local activo (agrega URL y Publishable key para sincronizar en la nube).';
+    const sesion = localStorage.getItem(SESION_KEY);
+    if (!sesion) {
+      window.location.href = 'index.html';
+    }
+
+    document.getElementById('badgeUsuario').textContent = `Usuario: ${sesion}`;
+    document.getElementById('btnSalir').addEventListener('click', () => {
+      localStorage.removeItem(SESION_KEY);
+      window.location.href = 'index.html';
+    });
+
+    document.getElementById('btnTemaClaro').addEventListener('click', async () => {
+      estadoApp.tema = 'claro';
+      aplicarApariencia();
+      renderTodo();
+      try { await guardarConfigRemota(); } catch {}
+    });
+
+    document.getElementById('btnTemaOscuro').addEventListener('click', async () => {
+      estadoApp.tema = 'oscuro';
+      aplicarApariencia();
+      renderTodo();
+      try { await guardarConfigRemota(); } catch {}
+    });
+
+    document.getElementById('inputCargarLogo').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 900 * 1024) {
+        alert('Elige una imagen más ligera (idealmente menor a 900 KB) para que cargue rápido en el teléfono.');
         return;
       }
-      try {
-        const [cfgRows, usrRows, cliRows] = await Promise.all([
-          sbRequest('configuracion', { query: '?id=eq.global&select=*' }),
-          sbRequest('usuarios', { query: '?select=usuario,clave,palabra,rol,creado_en' }),
-          sbRequest('clientes', { query: '?select=*&order=creado_en.desc' })
-        ]);
+      const reader = new FileReader();
+      reader.onload = async () => {
+        estadoApp.logoUrl = String(reader.result || '');
+        aplicarApariencia();
+        try {
+          await guardarConfigRemota();
+          alert('Logo guardado y sincronizado.');
+        } catch {
+          alert('Logo guardado en este dispositivo (agrega la columna logo_url en Supabase para compartirlo en todos los equipos).');
+        }
+      };
+      reader.readAsDataURL(file);
+    });
 
-        if (cfgRows && cfgRows[0]) {
-          if (cfgRows[0].tasa) localStorage.setItem(KEYS.TASA, String(cfgRows[0].tasa));
-          if (cfgRows[0].interes_mensual !== undefined) localStorage.setItem(KEYS.INTERES, String(cfgRows[0].interes_mensual));
-          if (cfgRows[0].codigo_maestro) localStorage.setItem(KEYS.CODIGO_MAESTRO, String(cfgRows[0].codigo_maestro));
-        }
-        if (Array.isArray(usrRows) && usrRows.length > 0) {
-          localStorage.setItem(KEYS.USUARIOS, JSON.stringify(usrRows));
-        }
-        if (Array.isArray(cliRows)) {
-          localStorage.setItem(KEYS.CLIENTES, JSON.stringify(cliRows.map(mapRowToCliente)));
-        }
-
-        estadoEl.textContent = `Sincronizado con Supabase (${getSbCfg().url}).`;
-      } catch (err) {
-        console.error(err);
-        estadoEl.textContent = 'Sin conexión con Supabase; mostrando respaldo local.';
-      }
-    }
+    document.getElementById('btnQuitarLogo').addEventListener('click', async () => {
+      estadoApp.logoUrl = '';
+      aplicarApariencia();
+      try { await guardarConfigRemota(); } catch {}
+    });
 
     const sidebar = document.getElementById('sidebar');
     const overlayMenu = document.getElementById('overlayMenu');
@@ -472,25 +665,15 @@
         document.getElementById(`sec-${sec}`).classList.remove('hidden');
         document.querySelectorAll('.nav-btn').forEach(b => {
           b.classList.remove('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200/70');
-          b.classList.add('text-zinc-700');
         });
         btn.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200/70');
-        btn.classList.remove('text-zinc-700');
         if (sec === 'datos-cliente') poblarSelectClientes();
         toggleMenu(false);
       });
     });
 
-    const getTasa = () => {
-      const t = parseFloat(localStorage.getItem(KEYS.TASA));
-      return isNaN(t) || t <= 0 ? 50 : t;
-    };
-
-    const getInteresBasePct = () => {
-      const n = parseFloat(localStorage.getItem(KEYS.INTERES));
-      return isNaN(n) || n < 0 ? 7 : n;
-    };
-
+    const getTasa = () => estadoApp.tasa || 50;
+    const getInteresBasePct = () => estadoApp.interesMensual ?? 7;
     const getInteresClientePct = (cliente) => {
       const p = parseFloat(cliente.porcentaje);
       return !isNaN(p) && p >= 0 ? p : getInteresBasePct();
@@ -562,27 +745,35 @@
       document.getElementById('interesSidebar').textContent = `${pct}% mensual`;
       document.getElementById('inputTasaDia').value = tasa;
       document.getElementById('inputInteresMensual').value = pct;
-      document.getElementById('inputCodigoMaestro').value = localStorage.getItem(KEYS.CODIGO_MAESTRO) || 'ADMIN2026';
+      document.getElementById('inputCodigoMaestro').value = estadoApp.codigoMaestro;
+      const { key } = getSbCreds();
+      if (key) document.getElementById('inputPublishableKey').value = key;
     }
 
     let chartInstance = null;
     function renderGrafico(prestadoUsd, recuperadoUsd, pendienteUsd) {
       const ctx = document.getElementById('graficoCartera').getContext('2d');
       if (chartInstance) chartInstance.destroy();
+      const esOscuro = estadoApp.tema === 'oscuro';
       chartInstance = new Chart(ctx, {
         type: 'doughnut',
         data: {
           labels: ['Capital Prestado ($)', 'Total Abonado ($)', 'Saldo Pendiente ($)'],
           datasets: [{
             data: [prestadoUsd, recuperadoUsd, pendienteUsd],
-            backgroundColor: ['#18181b', '#047857', '#d97706'],
+            backgroundColor: esOscuro ? ['#38bdf8', '#10b981', '#6366f1'] : ['#18181b', '#047857', '#d97706'],
             borderWidth: 1
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { position: 'bottom' } }
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: esOscuro ? '#cbd5e1' : '#3f3f46' }
+            }
+          }
         }
       });
     }
@@ -616,18 +807,18 @@
       document.getElementById('kpiVencimientos').textContent = `${alertas.length} vencen hoy o mañana`;
 
       if (alertas.length === 0) {
-        cont.innerHTML = '<p class="text-sm text-zinc-400">No hay préstamos que venzan hoy o mañana.</p>';
+        cont.innerHTML = '<p class="texto-suave text-sm text-zinc-400">No hay préstamos que venzan hoy o mañana.</p>';
         return;
       }
 
       cont.innerHTML = alertas.map(a => `
         <a href="cliente.html?id=${encodeURIComponent(a.cliente.id)}"
-           class="block p-3 rounded-xl border ${a.urgente ? 'bg-rose-50 border-rose-200' : 'bg-amber-50 border-amber-200'} hover:opacity-90">
-          <div class="flex items-center justify-between text-sm font-bold ${a.urgente ? 'text-rose-800' : 'text-amber-900'}">
+           class="block p-3 rounded-xl border ${a.urgente ? 'bg-rose-950/30 border-rose-500/40' : 'bg-sky-950/30 border-sky-500/40'} hover:opacity-90">
+          <div class="flex items-center justify-between text-sm font-bold ${a.urgente ? 'text-rose-400' : 'text-sky-400'}">
             <span>${a.cliente.nombre}</span>
             <span>${a.texto}</span>
           </div>
-          <div class="text-xs text-zinc-600 mt-0.5">Saldo pendiente: ${fmtUsd(a.pendienteUsd)} (${fmtBs(a.pendienteBs)})</div>
+          <div class="texto-suave text-xs mt-0.5">Saldo pendiente: ${fmtUsd(a.pendienteUsd)} (${fmtBs(a.pendienteBs)})</div>
         </a>
       `).join('');
     }
@@ -636,7 +827,7 @@
 
     function poblarSelectClientes() {
       const q = document.getElementById('buscarDatosCliente').value.trim().toLowerCase();
-      const clientes = JSON.parse(localStorage.getItem(KEYS.CLIENTES) || '[]').filter(c => {
+      const clientes = estadoApp.clientes.filter(c => {
         if (!q) return true;
         return (c.nombre || '').toLowerCase().includes(q) || (c.cedula || '').toLowerCase().includes(q);
       });
@@ -749,9 +940,7 @@
       const btnPdf = document.getElementById('btnDescargarPdf');
       const btnCobro = document.getElementById('btnCopiarCobro');
 
-      const clientes = JSON.parse(localStorage.getItem(KEYS.CLIENTES) || '[]');
-      const c = clientes.find(item => item.id === clienteActualDatosId);
-
+      const c = estadoApp.clientes.find(item => item.id === clienteActualDatosId);
       if (!c) {
         cont.classList.add('hidden');
         btnPdf.disabled = true;
@@ -768,56 +957,56 @@
       const filas = construirFilasMesesCliente(c, res);
 
       const filasHtml = filas.map(f => `
-        <tr class="border-t border-stone-100 text-sm">
-          <td class="py-2.5 px-3 font-semibold text-zinc-900">Mes ${f.mes}</td>
-          <td class="py-2.5 px-3 font-semibold text-amber-900">${fmtUsd(f.interesPagadoUsd)} <span class="text-xs text-zinc-500">(${fmtBs(f.interesPagadoUsd * tasa)})</span></td>
+        <tr class="fila-dividida border-t text-sm">
+          <td class="py-2.5 px-3 font-semibold">${f.mes ? `Mes ${f.mes}` : ''}</td>
+          <td class="py-2.5 px-3 font-semibold text-sky-400">${fmtUsd(f.interesPagadoUsd)} <span class="texto-suave text-xs">(${fmtBs(f.interesPagadoUsd * tasa)})</span></td>
           <td class="py-2.5 px-3">
-            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${f.estadoInt === 'Pendiente' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800'}">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${f.estadoInt === 'Pendiente' ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'}">
               ${f.estadoInt}
             </span>
           </td>
-          <td class="py-2.5 px-3 font-semibold text-emerald-800">${fmtUsd(f.capitalAbonadoUsd)} <span class="text-xs text-zinc-500">(${fmtBs(f.capitalAbonadoBs)})</span></td>
+          <td class="py-2.5 px-3 font-semibold text-emerald-500">${fmtUsd(f.capitalAbonadoUsd)} <span class="texto-suave text-xs">(${fmtBs(f.capitalAbonadoBs)})</span></td>
         </tr>
       `).join('');
 
       cont.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-4">
+        <div class="fila-dividida flex flex-wrap items-center justify-between gap-2 border-b pb-4">
           <div>
-            <h3 class="text-xl font-bold text-zinc-900">${c.nombre}</h3>
-            <p class="text-xs text-zinc-500">Cédula: <strong>${c.cedula || 'N/A'}</strong> • Inicio: <strong>${c.fechaPrestamo || '-'}</strong> • Interés: <strong>${res.pct}%</strong></p>
+            <h3 class="texto-titulo text-xl font-bold">${c.nombre}</h3>
+            <p class="texto-suave text-xs">Cédula: <strong>${c.cedula || 'N/A'}</strong> • Inicio: <strong>${c.fechaPrestamo || '-'}</strong> • Interés: <strong>${res.pct}%</strong></p>
           </div>
-          <span class="px-3 py-1 rounded-full text-xs font-bold ${res.estadoTexto === 'Pagado' ? 'bg-emerald-100 text-emerald-800' : res.estadoTexto === 'Con atraso' ? 'bg-rose-100 text-rose-800' : 'bg-stone-100 text-zinc-800'}">
+          <span class="px-3 py-1 rounded-full text-xs font-bold ${res.estadoTexto === 'Pagado' ? 'bg-emerald-500/20 text-emerald-400' : res.estadoTexto === 'Con atraso' ? 'bg-rose-500/20 text-rose-400' : 'bg-sky-500/20 text-sky-400'}">
             ${res.estadoTexto}
           </span>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/70">
-            <div class="text-xs text-zinc-500">Capital Restante</div>
-            <div class="text-base font-bold text-zinc-900 mt-0.5">${fmtUsd(res.capitalRestanteUsd)}</div>
-            <div class="text-xs text-zinc-500">${fmtBs(res.capitalRestanteBs)}</div>
+          <div class="sub-cuadro p-3.5 rounded-xl bg-stone-50 border border-stone-200/70">
+            <div class="texto-suave text-xs">Capital Restante</div>
+            <div class="texto-titulo text-base font-bold mt-0.5">${fmtUsd(res.capitalRestanteUsd)}</div>
+            <div class="texto-suave text-xs">${fmtBs(res.capitalRestanteBs)}</div>
           </div>
-          <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80">
-            <div class="text-xs text-amber-800">Interés Pagado</div>
-            <div class="text-base font-bold text-amber-800 mt-0.5">${fmtUsd(res.pagadoInteresUsd)}</div>
-            <div class="text-xs text-amber-700">${fmtBs(res.pagadoInteresUsd * tasa)}</div>
+          <div class="sub-cuadro p-3.5 rounded-xl bg-sky-50/70 border border-sky-200/80">
+            <div class="text-xs text-sky-500">Interés Pagado</div>
+            <div class="text-base font-bold text-sky-400 mt-0.5">${fmtUsd(res.pagadoInteresUsd)}</div>
+            <div class="texto-suave text-xs">${fmtBs(res.pagadoInteresUsd * tasa)}</div>
           </div>
-          <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
-            <div class="text-xs text-emerald-800">Abonado a Préstamo</div>
-            <div class="text-base font-bold text-emerald-700 mt-0.5">${fmtUsd(res.abonadoCapitalUsd)}</div>
-            <div class="text-xs text-emerald-700">${fmtBs(res.abonadoCapitalUsd * tasa)}</div>
+          <div class="sub-cuadro p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
+            <div class="text-xs text-emerald-500">Abonado a Préstamo</div>
+            <div class="text-base font-bold text-emerald-500 mt-0.5">${fmtUsd(res.abonadoCapitalUsd)}</div>
+            <div class="texto-suave text-xs">${fmtBs(res.abonadoCapitalUsd * tasa)}</div>
           </div>
-          <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200/80">
-            <div class="text-xs text-rose-700">Saldo Pendiente</div>
-            <div class="text-base font-bold text-rose-700 mt-0.5">${fmtUsd(res.pendienteUsd)}</div>
-            <div class="text-xs text-rose-700">${fmtBs(res.pendienteBs)}</div>
+          <div class="sub-cuadro p-3.5 rounded-xl bg-rose-50/60 border border-rose-200/80">
+            <div class="text-xs text-rose-400">Saldo Pendiente</div>
+            <div class="text-base font-bold text-rose-400 mt-0.5">${fmtUsd(res.pendienteUsd)}</div>
+            <div class="texto-suave text-xs">${fmtBs(res.pendienteBs)}</div>
           </div>
         </div>
 
-        <div class="overflow-x-auto border border-stone-200 rounded-xl">
-          <table class="w-full text-left bg-white">
+        <div class="fila-dividida overflow-x-auto border rounded-xl">
+          <table class="w-full text-left">
             <thead>
-              <tr class="text-xs uppercase text-zinc-500 bg-stone-50 border-b border-stone-200">
+              <tr class="tabla-cabecera text-xs uppercase bg-stone-50 border-b">
                 <th class="py-2.5 px-3">Mes</th>
                 <th class="py-2.5 px-3">Interés Pagado</th>
                 <th class="py-2.5 px-3">Estado Interés</th>
@@ -837,13 +1026,13 @@
     });
 
     document.getElementById('btnDescargarPdf').addEventListener('click', () => {
-      const c = JSON.parse(localStorage.getItem(KEYS.CLIENTES) || '[]').find(item => item.id === clienteActualDatosId);
+      const c = estadoApp.clientes.find(item => item.id === clienteActualDatosId);
       if (!c) return;
       descargarPdfCliente(c);
     });
 
     document.getElementById('btnCopiarCobro').addEventListener('click', async () => {
-      const c = JSON.parse(localStorage.getItem(KEYS.CLIENTES) || '[]').find(item => item.id === clienteActualDatosId);
+      const c = estadoApp.clientes.find(item => item.id === clienteActualDatosId);
       if (!c) return;
       const res = calcularResumenCliente(c);
       const mensaje = `Hola ${c.nombre}, te comparto el resumen de tu cuenta:\n• Capital restante: ${fmtUsd(res.capitalRestanteUsd)} (${fmtBs(res.capitalRestanteBs)})\n• Saldo pendiente total: ${fmtUsd(res.pendienteUsd)} (${fmtBs(res.pendienteBs)})\n• Tasa de referencia: ${fmtBs(getTasa())} / $`;
@@ -862,9 +1051,8 @@
       }
       const permiso = await Notification.requestPermission();
       if (permiso === 'granted') {
-        const clientes = JSON.parse(localStorage.getItem(KEYS.CLIENTES) || '[]');
         new Notification('CrediGestión', {
-          body: `Tienes ${clientes.length} cliente(s) registrado(s) en el sistema.`
+          body: `Tienes ${estadoApp.clientes.length} cliente(s) registrado(s) en el sistema.`
         });
       }
     });
@@ -873,13 +1061,12 @@
     const resBuscador = document.getElementById('resultadosBuscador');
     buscador.addEventListener('input', () => {
       const q = buscador.value.trim().toLowerCase();
-      const clientes = JSON.parse(localStorage.getItem(KEYS.CLIENTES) || '[]');
       if (!q) {
         resBuscador.classList.add('hidden');
         resBuscador.innerHTML = '';
         return;
       }
-      const filtrados = clientes.filter(c =>
+      const filtrados = estadoApp.clientes.filter(c =>
         (c.nombre || '').toLowerCase().includes(q) ||
         (c.cedula || '').toLowerCase().includes(q) ||
         (c.fechaPrestamo || '').includes(q) ||
@@ -890,32 +1077,29 @@
       resBuscador.innerHTML = filtrados.length
         ? filtrados.map(c => `
             <a href="cliente.html?id=${encodeURIComponent(c.id)}"
-               class="py-2 px-2 flex items-center justify-between text-sm hover:bg-stone-50 rounded-lg">
+               class="py-2 px-2 flex items-center justify-between text-sm hover:opacity-80 rounded-lg">
               <div>
-                <span class="font-semibold text-zinc-900">${c.nombre}</span>
-                <span class="text-xs text-zinc-500 ml-2">${c.cedula || ''}</span>
+                <span class="font-semibold">${c.nombre}</span>
+                <span class="texto-suave text-xs ml-2">${c.cedula || ''}</span>
               </div>
-              <span class="text-xs font-semibold text-emerald-700">${fmtUsd(c.montoUsd)}</span>
+              <span class="text-xs font-semibold text-emerald-500">${fmtUsd(c.montoUsd)}</span>
             </a>
           `).join('')
-        : '<div class="py-2 px-2 text-xs text-zinc-400">Sin coincidencias.</div>';
+        : '<div class="texto-suave py-2 px-2 text-xs">Sin coincidencias.</div>';
     });
 
     const inputTasaDia = document.getElementById('inputTasaDia');
     const calcBs = document.getElementById('calcBs');
     const calcUsd = document.getElementById('calcUsd');
 
-    ['input', 'change'].forEach((ev) => {
-      inputTasaDia.addEventListener(ev, async (e) => {
-        const val = parseFloat(e.target.value);
-        if (!isNaN(val) && val > 0) {
-          localStorage.setItem(KEYS.TASA, String(val));
-          document.getElementById('tasaSidebar').textContent = `${fmtBs(val)} / $`;
-          if (calcUsd.value) calcBs.value = ((parseFloat(calcUsd.value) || 0) * val).toFixed(2);
-          renderTodo();
-          await guardarConfigSupabase();
-        }
-      });
+    inputTasaDia.addEventListener('change', async (e) => {
+      const val = parseFloat(e.target.value);
+      if (isNaN(val) || val <= 0) return;
+      estadoApp.tasa = val;
+      document.getElementById('tasaSidebar').textContent = `${fmtBs(val)} / $`;
+      if (calcUsd.value) calcBs.value = ((parseFloat(calcUsd.value) || 0) * val).toFixed(2);
+      renderTodo();
+      await guardarConfigRemota();
     });
 
     calcBs.addEventListener('input', () => {
@@ -927,38 +1111,56 @@
       calcBs.value = (val * getTasa()).toFixed(2);
     });
 
+    document.getElementById('btnGuardarPublishableKey').addEventListener('click', async () => {
+      const key = document.getElementById('inputPublishableKey').value.trim();
+      if (!key) {
+        alert('Ingresa una Publishable key válida.');
+        return;
+      }
+      if (key.startsWith('sb_secret_')) {
+        alert('No uses una clave sb_secret_ en el navegador. Usa la Publishable key (sb_publishable_...).');
+        return;
+      }
+      localStorage.setItem(CFG_KEY, JSON.stringify({ url: SUPABASE_URL_FIJA, key }));
+      try {
+        await cargarTodoDesdeSupabase();
+        actualizarConfigUI();
+        renderUsuarios();
+        renderTodo();
+        alert('Clave pública guardada y conectada con Supabase.');
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
     document.getElementById('btnGuardarInteres').addEventListener('click', async () => {
       const pct = parseFloat(document.getElementById('inputInteresMensual').value);
       if (isNaN(pct) || pct < 0) {
         alert('Ingresa un porcentaje válido.');
         return;
       }
-      localStorage.setItem(KEYS.INTERES, String(pct));
+      estadoApp.interesMensual = pct;
+      await guardarConfigRemota();
       actualizarConfigUI();
       renderTodo();
-      await guardarConfigSupabase();
-      alert(`Porcentaje base actualizado a ${pct}%.`);
+      alert(`Porcentaje base actualizado a ${pct}% en Supabase.`);
     });
 
     document.getElementById('btnAplicarATodos').addEventListener('click', async () => {
       const pct = parseFloat(document.getElementById('inputInteresMensual').value);
       if (isNaN(pct) || pct < 0) return;
-      localStorage.setItem(KEYS.INTERES, String(pct));
-      const clientes = JSON.parse(localStorage.getItem(KEYS.CLIENTES) || '[]').map(c => ({
-        ...c,
-        porcentaje: pct
-      }));
-      localStorage.setItem(KEYS.CLIENTES, JSON.stringify(clientes));
-      actualizarConfigUI();
-      renderTodo();
-      await guardarConfigSupabase();
-      if (tieneSupabase() && clientes.length > 0) {
-        await sbRequest('clientes?on_conflict=id', {
+      estadoApp.interesMensual = pct;
+      estadoApp.clientes = estadoApp.clientes.map(c => ({ ...c, porcentaje: pct }));
+      await guardarConfigRemota();
+      if (estadoApp.clientes.length > 0) {
+        await sbApi('clientes?on_conflict=id', {
           method: 'POST',
-          body: clientes.map(mapClienteToRow)
+          body: estadoApp.clientes.map(mapClienteToRow)
         });
       }
-      alert(`Se aplicó ${pct}% a todos los clientes registrados.`);
+      actualizarConfigUI();
+      renderTodo();
+      alert(`Se aplicó ${pct}% a todos los clientes en Supabase.`);
     });
 
     function descargarBlob(contenido, nombreArchivo, tipoMime) {
@@ -974,36 +1176,34 @@
     document.getElementById('btnExportarJson').addEventListener('click', () => {
       const respaldo = {
         exportadoEn: new Date().toISOString(),
-        clientes: JSON.parse(localStorage.getItem(KEYS.CLIENTES) || '[]'),
+        clientes: estadoApp.clientes,
         tasa: getTasa(),
         interes: getInteresBasePct()
       };
       descargarBlob(JSON.stringify(respaldo, null, 2), `respaldo_credigestion_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
     });
 
-    document.getElementById('inputImportarJson').addEventListener('change', async (e) => {
+    document.getElementById('inputImportarJson').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = async () => {
         try {
           const data = JSON.parse(reader.result);
-          if (Array.isArray(data.clientes)) {
-            localStorage.setItem(KEYS.CLIENTES, JSON.stringify(data.clientes));
-            if (tieneSupabase() && data.clientes.length > 0) {
-              await sbRequest('clientes?on_conflict=id', {
-                method: 'POST',
-                body: data.clientes.map(mapClienteToRow)
-              });
-            }
+          if (data.tasa) estadoApp.tasa = Number(data.tasa);
+          if (data.interes !== undefined) estadoApp.interesMensual = Number(data.interes);
+          await guardarConfigRemota();
+          if (Array.isArray(data.clientes) && data.clientes.length > 0) {
+            await sbApi('clientes?on_conflict=id', {
+              method: 'POST',
+              body: data.clientes.map(mapClienteToRow)
+            });
           }
-          if (data.tasa) localStorage.setItem(KEYS.TASA, String(data.tasa));
-          if (data.interes !== undefined) localStorage.setItem(KEYS.INTERES, String(data.interes));
-          await guardarConfigSupabase();
+          await cargarTodoDesdeSupabase();
           actualizarConfigUI();
           poblarSelectClientes();
           renderTodo();
-          alert('Respaldo restaurado correctamente.');
+          alert('Respaldo guardado en Supabase.');
         } catch {
           alert('El archivo seleccionado no es un respaldo válido.');
         }
@@ -1014,18 +1214,17 @@
     document.getElementById('btnGuardarCodigoMaestro').addEventListener('click', async () => {
       const val = document.getElementById('inputCodigoMaestro').value.trim();
       if (!val) return;
-      localStorage.setItem(KEYS.CODIGO_MAESTRO, val);
-      await guardarConfigSupabase();
-      alert('Código Maestro actualizado.');
+      estadoApp.codigoMaestro = val;
+      await guardarConfigRemota();
+      alert('Código Maestro actualizado en Supabase.');
     });
 
     function renderUsuarios() {
       const lista = document.getElementById('listaUsuarios');
-      const all = JSON.parse(localStorage.getItem(KEYS.USUARIOS) || '[]');
-      lista.innerHTML = all.map(u => `
-        <li class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-stone-50 border border-stone-200/70">
-          <span class="font-medium text-zinc-800">${u.usuario}</span>
-          <span class="text-xs text-zinc-500">${u.rol}</span>
+      lista.innerHTML = estadoApp.usuarios.map(u => `
+        <li class="sub-cuadro flex items-center justify-between px-3 py-1.5 rounded-lg bg-stone-50 border border-stone-200/70">
+          <span class="font-medium">${u.usuario}</span>
+          <span class="texto-suave text-xs">${u.rol}</span>
         </li>
       `).join('');
     }
@@ -1035,80 +1234,24 @@
       const usuario = document.getElementById('nuevoUserNombre').value.trim().toLowerCase();
       const clave = document.getElementById('nuevoUserClave').value;
       const palabra = document.getElementById('nuevoUserPalabra').value.trim().toLowerCase();
-      const all = JSON.parse(localStorage.getItem(KEYS.USUARIOS) || '[]');
-      if (all.some(u => u.usuario === usuario)) {
+
+      if (estadoApp.usuarios.some(u => u.usuario === usuario)) {
         alert('Ese usuario ya existe.');
         return;
       }
-      const nuevoUsr = { usuario, clave, palabra, rol: 'operador', creadoEn: new Date().toISOString() };
-      all.push(nuevoUsr);
-      localStorage.setItem(KEYS.USUARIOS, JSON.stringify(all));
-      if (tieneSupabase()) {
-        try {
-          await sbRequest('usuarios?on_conflict=usuario', {
-            method: 'POST',
-            body: [{ usuario, clave, palabra, rol: 'operador' }]
-          });
-        } catch (err) {
-          console.error(err);
-        }
-      }
+
+      await sbApi('usuarios?on_conflict=usuario', {
+        method: 'POST',
+        body: [{ usuario, clave, palabra, rol: 'operador' }]
+      });
+      await cargarTodoDesdeSupabase();
       e.target.reset();
       renderUsuarios();
-      alert('Usuario creado correctamente.');
-    });
-
-    const sbCfg = getSbCfg();
-    if (sbCfg.url) document.getElementById('sbUrl').value = sbCfg.url;
-    if (sbCfg.key) document.getElementById('sbKey').value = sbCfg.key;
-
-    document.getElementById('btnGuardarSupabase').addEventListener('click', async () => {
-      const url = document.getElementById('sbUrl').value.trim();
-      const key = document.getElementById('sbKey').value.trim();
-      localStorage.setItem(KEYS.SUPABASE_CFG, JSON.stringify({ url, key }));
-      await sincronizarDesdeSupabase();
-      actualizarConfigUI();
-      renderUsuarios();
-      renderTodo();
-      alert('Configuración guardada y sincronizada.');
-    });
-
-    document.getElementById('btnSubirLocalASupabase').addEventListener('click', async () => {
-      if (!tieneSupabase()) {
-        alert('Primero guarda la Project URL y la Publishable key.');
-        return;
-      }
-      try {
-        await guardarConfigSupabase();
-        const clientes = JSON.parse(localStorage.getItem(KEYS.CLIENTES) || '[]');
-        if (clientes.length > 0) {
-          await sbRequest('clientes?on_conflict=id', {
-            method: 'POST',
-            body: clientes.map(mapClienteToRow)
-          });
-        }
-        const usrs = JSON.parse(localStorage.getItem(KEYS.USUARIOS) || '[]');
-        if (usrs.length > 0) {
-          await sbRequest('usuarios?on_conflict=usuario', {
-            method: 'POST',
-            body: usrs.map(u => ({
-              usuario: u.usuario,
-              clave: u.clave,
-              palabra: u.palabra,
-              rol: u.rol || 'operador'
-            }))
-          });
-        }
-        await sincronizarDesdeSupabase();
-        renderTodo();
-        alert('Datos locales subidos a Supabase correctamente.');
-      } catch (err) {
-        alert('Error al subir a Supabase. Revisa la URL, la Publishable key y las tablas.');
-      }
+      alert('Usuario creado en Supabase.');
     });
 
     function renderTodo() {
-      const clientes = JSON.parse(localStorage.getItem(KEYS.CLIENTES) || '[]');
+      const clientes = estadoApp.clientes;
 
       let totalPrestadoUsd = 0;
       let totalRecuperadoUsd = 0;
@@ -1143,12 +1286,14 @@
 
     (async () => {
       actualizarConfigUI();
-      renderUsuarios();
-      renderTodo();
-      await sincronizarDesdeSupabase();
-      actualizarConfigUI();
-      renderUsuarios();
-      renderTodo();
+      try {
+        await cargarTodoDesdeSupabase();
+        actualizarConfigUI();
+        renderUsuarios();
+        renderTodo();
+      } catch (err) {
+        document.getElementById('estadoSupabase').textContent = err.message;
+      }
     })();
   </script>
 </body>
