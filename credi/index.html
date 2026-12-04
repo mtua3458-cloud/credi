@@ -6,259 +6,324 @@
   <title>CrediGestión — Acceso</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-black via-slate-950 to-blue-950 text-slate-100 flex items-center justify-center p-4">
-
-  <div class="w-full max-w-md bg-slate-950/90 rounded-2xl shadow-2xl border border-blue-900/50 p-6 sm:p-8">
-    <div class="text-center mb-6">
-      <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-blue-600 text-white font-bold text-xl mb-2 shadow-lg shadow-blue-950">
-        CG
+<body class="bg-[#05070c] text-slate-100 min-h-screen flex items-center justify-center p-4 selection:bg-sky-500/30 selection:text-sky-200">
+  <div class="w-full max-w-md bg-[#0b1324] rounded-2xl border border-blue-900/70 shadow-2xl p-6 space-y-5">
+    <div class="text-center space-y-2">
+      <div id="contenedorLogoInicio" class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#0f1e3a] border border-blue-800/70 text-sky-400 font-bold text-base overflow-hidden shadow-inner">
+        <span id="textoLogoDefecto">CG</span>
+        <img id="imgLogoInicio" src="" alt="Logo CrediGestión" class="hidden w-full h-full object-contain p-1" />
       </div>
-      <h1 class="text-2xl font-bold text-white">CrediGestión</h1>
+      <h1 class="text-xl font-bold text-white tracking-tight">CrediGestión</h1>
+      <p id="avisoEstado" class="text-xs text-slate-400">
+        Conectando con la base de datos...
+      </p>
     </div>
 
-    <!-- Banner de primer uso -->
-    <div id="bannerPrimerUso" class="hidden mb-4 p-3 rounded-xl bg-blue-950/80 border border-blue-800/60 text-blue-200 text-xs">
-      Primer inicio detectado: crea el usuario principal. Luego los demás se crearán desde adentro o con el Código Maestro.
-    </div>
+    <div id="alertaError" class="hidden p-3 rounded-xl bg-rose-950/70 border border-rose-700/70 text-rose-200 text-xs font-semibold"></div>
 
-    <!-- Mensajes -->
-    <div id="alertaAuth" class="hidden mb-4 p-3 rounded-xl text-sm font-medium"></div>
-
-    <!-- PESTAÑA: INICIAR SESIÓN -->
+    <!-- FORMULARIO INICIAR SESIÓN -->
     <form id="formLogin" class="space-y-4">
       <div>
-        <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Usuario</label>
-        <input id="loginUsuario" type="text" required placeholder="Ej. admin"
-          class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-blue-900/60 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Usuario</label>
+        <input id="loginUsuario" type="text" required autocomplete="username"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-[#060b14] border border-blue-900/80 text-white text-sm focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30" />
       </div>
+
       <div>
-        <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Contraseña</label>
-        <input id="loginClave" type="password" required placeholder="••••••••"
-          class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-blue-900/60 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Contraseña</label>
+        <input id="loginClave" type="password" required autocomplete="current-password"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-[#060b14] border border-blue-900/80 text-white text-sm focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30" />
       </div>
 
       <div class="flex items-center justify-between text-xs">
-        <button type="button" id="btnIrRecuperar" class="text-blue-400 font-semibold hover:underline">
+        <button id="btnIrRecuperar" type="button" class="text-sky-400 hover:text-sky-300 hover:underline font-medium">
           Olvidé mi contraseña
         </button>
-        <button type="button" id="btnIrRegistroExterno" class="text-slate-400 font-semibold hover:text-white hover:underline">
+        <button id="btnIrRegistro" type="button" class="text-slate-300 hover:text-white hover:underline font-medium">
           Crear usuario
         </button>
       </div>
 
       <button type="submit"
-        class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold transition shadow-lg shadow-blue-950/60">
+        class="w-full py-2.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-semibold text-sm transition shadow-lg shadow-blue-950/60">
         Entrar
       </button>
     </form>
 
-    <!-- PESTAÑA: CREAR PRIMER USUARIO O CON CÓDIGO MAESTRO -->
-    <form id="formRegistro" class="hidden space-y-4">
+    <!-- FORMULARIO CREAR USUARIO -->
+    <form id="formRegistro" class="hidden space-y-3">
       <div id="bloqueCodigoMaestro">
-        <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Código Maestro</label>
-        <input id="regCodigoMaestro" type="password" placeholder="Código clave de autorización"
-          class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-blue-900/60 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Código Maestro</label>
+        <input id="regCodigoMaestro" type="text" placeholder="Requerido para nuevos usuarios"
+          class="w-full px-3.5 py-2 rounded-xl bg-[#060b14] border border-blue-900/80 text-white text-sm focus:border-sky-400 focus:outline-none" />
       </div>
+
       <div>
-        <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Nuevo Usuario</label>
-        <input id="regUsuario" type="text" required placeholder="Nombre de usuario"
-          class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-blue-900/60 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Nuevo Usuario</label>
+        <input id="regUsuario" type="text" required
+          class="w-full px-3.5 py-2 rounded-xl bg-[#060b14] border border-blue-900/80 text-white text-sm focus:border-sky-400 focus:outline-none" />
       </div>
+
       <div>
-        <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Contraseña</label>
-        <input id="regClave" type="password" required placeholder="Mínimo 4 caracteres"
-          class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-blue-900/60 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Contraseña</label>
+        <input id="regClave" type="password" required
+          class="w-full px-3.5 py-2 rounded-xl bg-[#060b14] border border-blue-900/80 text-white text-sm focus:border-sky-400 focus:outline-none" />
       </div>
+
       <div>
-        <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Palabra Clave de Recuperación</label>
-        <input id="regPalabra" type="text" required placeholder="Ej. nombre de mascota o ciudad"
-          class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-blue-900/60 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Palabra Clave de Recuperación</label>
+        <input id="regPalabra" type="text" required placeholder="Ej. nombre de tu primera mascota"
+          class="w-full px-3.5 py-2 rounded-xl bg-[#060b14] border border-blue-900/80 text-white text-sm focus:border-sky-400 focus:outline-none" />
       </div>
 
       <button type="submit"
-        class="w-full py-2.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-semibold transition">
-        Guardar Usuario
+        class="w-full py-2.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-semibold text-sm">
+        Registrar Usuario
       </button>
-      <button type="button" id="btnVolverLoginDesdeReg"
-        class="w-full py-2 rounded-xl border border-blue-900/50 text-slate-300 text-sm font-medium hover:bg-blue-950/60">
+      <button type="button" data-volver class="w-full py-2 rounded-xl bg-[#0f1c33] hover:bg-[#162849] text-slate-300 text-xs font-semibold border border-blue-900/60">
         Volver a iniciar sesión
       </button>
     </form>
 
-    <!-- PESTAÑA: RECUPERAR CONTRASEÑA -->
-    <form id="formRecuperar" class="hidden space-y-4">
+    <!-- FORMULARIO RECUPERAR CONTRASEÑA -->
+    <form id="formRecuperar" class="hidden space-y-3">
       <div>
-        <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Usuario</label>
-        <input id="recUsuario" type="text" required placeholder="Tu usuario"
-          class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-blue-900/60 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Usuario</label>
+        <input id="recUsuario" type="text" required
+          class="w-full px-3.5 py-2 rounded-xl bg-[#060b14] border border-blue-900/80 text-white text-sm focus:border-sky-400 focus:outline-none" />
       </div>
+
       <div>
-        <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Palabra Clave</label>
-        <input id="recPalabra" type="text" required placeholder="Tu palabra clave"
-          class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-blue-900/60 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Palabra Clave</label>
+        <input id="recPalabra" type="text" required
+          class="w-full px-3.5 py-2 rounded-xl bg-[#060b14] border border-blue-900/80 text-white text-sm focus:border-sky-400 focus:outline-none" />
       </div>
+
       <div>
-        <label class="block text-xs font-semibold uppercase text-blue-300/80 mb-1">Nueva Contraseña</label>
-        <input id="recNuevaClave" type="password" required placeholder="Nueva contraseña"
-          class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-blue-900/60 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Nueva Contraseña</label>
+        <input id="recNuevaClave" type="password" required
+          class="w-full px-3.5 py-2 rounded-xl bg-[#060b14] border border-blue-900/80 text-white text-sm focus:border-sky-400 focus:outline-none" />
       </div>
 
       <button type="submit"
-        class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold transition">
-        Restablecer Contraseña
+        class="w-full py-2.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-semibold text-sm">
+        Actualizar Contraseña
       </button>
-      <button type="button" id="btnVolverLoginDesdeRec"
-        class="w-full py-2 rounded-xl border border-blue-900/50 text-slate-300 text-sm font-medium hover:bg-blue-950/60">
+      <button type="button" data-volver class="w-full py-2 rounded-xl bg-[#0f1c33] hover:bg-[#162849] text-slate-300 text-xs font-semibold border border-blue-900/60">
         Volver a iniciar sesión
       </button>
     </form>
   </div>
 
   <script>
-    const STORAGE_KEYS = {
-      USUARIOS: 'credigestion_usuarios_v1',
-      CODIGO_MAESTRO: 'credigestion_codigo_maestro_v1',
-      SESION_ACTIVA: 'credigestion_sesion_activa_v1',
-      SUPABASE_CFG: 'credigestion_supabase_cfg_v1'
-    };
+    const SUPABASE_URL_FIJA = 'https://grntdobifgmhxmstejik.supabase.co';
+    // Coloca aquí tu Publishable key (sb_publishable_...) o configúrala en Ajustes
+    const SUPABASE_KEY_FIJA = '';
 
-    const getUsuarios = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.USUARIOS) || '[]');
-    const saveUsuarios = (list) => localStorage.setItem(STORAGE_KEYS.USUARIOS, JSON.stringify(list));
-    const getCodigoMaestro = () => localStorage.getItem(STORAGE_KEYS.CODIGO_MAESTRO) || 'ADMIN2026';
+    const SESION_KEY = 'credigestion_sesion_activa_v1';
+    const CFG_KEY = 'credigestion_supabase_cfg_v1';
+    const LOGO_LOCAL_KEY = 'credigestion_logo_v1';
+
+    function aplicarLogoInicio(logoUrl) {
+      const img = document.getElementById('imgLogoInicio');
+      const txt = document.getElementById('textoLogoDefecto');
+      const finalLogo = logoUrl || localStorage.getItem(LOGO_LOCAL_KEY) || '';
+      if (finalLogo) {
+        localStorage.setItem(LOGO_LOCAL_KEY, finalLogo);
+        img.src = finalLogo;
+        img.classList.remove('hidden');
+        txt.classList.add('hidden');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+        txt.classList.remove('hidden');
+      }
+    }
+
+    aplicarLogoInicio('');
+
+    function getSbCreds() {
+      const saved = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+      const url = (SUPABASE_URL_FIJA || saved.url || '').replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
+      const key = (SUPABASE_KEY_FIJA || saved.key || '').trim();
+      return { url, key };
+    }
+
+    async function sbApi(tabla, { method = 'GET', query = '', body = null } = {}) {
+      const { url, key } = getSbCreds();
+      if (!url || !key) {
+        throw new Error('Falta la Publishable key (sb_publishable_...) en SUPABASE_KEY_FIJA o en Ajustes.');
+      }
+      const resp = await fetch(`${url}/rest/v1/${tabla}${query}`, {
+        method,
+        headers: {
+          'apikey': key,
+          'Authorization': `Bearer ${key}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=representation,resolution=merge-duplicates'
+        },
+        body: body ? JSON.stringify(body) : null
+      });
+      if (!resp.ok) {
+        const errTxt = await resp.text();
+        throw new Error(`Error Supabase (${resp.status}): ${errTxt}`);
+      }
+      const txt = await resp.text();
+      return txt ? JSON.parse(txt) : [];
+    }
+
+    async function obtenerEstadoBd() {
+      let cfgRows = [];
+      try {
+        cfgRows = await sbApi('configuracion', { query: '?id=eq.global&select=codigo_maestro,logo_url' });
+      } catch {
+        cfgRows = await sbApi('configuracion', { query: '?id=eq.global&select=codigo_maestro' });
+      }
+      const usrRows = await sbApi('usuarios', { query: '?select=usuario,clave,palabra,rol' });
+
+      if (cfgRows && cfgRows[0] && cfgRows[0].logo_url) {
+        aplicarLogoInicio(cfgRows[0].logo_url);
+      }
+
+      const codigoMaestro = (cfgRows && cfgRows[0] && cfgRows[0].codigo_maestro) || 'ADMIN2026';
+      return { codigoMaestro, usuarios: Array.isArray(usrRows) ? usrRows : [] };
+    }
 
     const formLogin = document.getElementById('formLogin');
     const formRegistro = document.getElementById('formRegistro');
     const formRecuperar = document.getElementById('formRecuperar');
-    const alertaAuth = document.getElementById('alertaAuth');
-    const bannerPrimerUso = document.getElementById('bannerPrimerUso');
+    const alertaError = document.getElementById('alertaError');
+    const avisoEstado = document.getElementById('avisoEstado');
     const bloqueCodigoMaestro = document.getElementById('bloqueCodigoMaestro');
 
-    function mostrarAlerta(msg, tipo = 'error') {
-      alertaAuth.textContent = msg;
-      alertaAuth.className = `mb-4 p-3 rounded-xl text-sm font-medium ${
-        tipo === 'ok'
-          ? 'bg-blue-950 text-blue-200 border border-blue-700/60'
-          : 'bg-rose-950/80 text-rose-200 border border-rose-800/60'
-      }`;
-      alertaAuth.classList.remove('hidden');
-    }
+    const mostrarError = (msg) => {
+      alertaError.textContent = msg;
+      alertaError.classList.remove('hidden');
+    };
+    const limpiarError = () => {
+      alertaError.textContent = '';
+      alertaError.classList.add('hidden');
+    };
 
-    function mostrarVista(vista) {
-      alertaAuth.classList.add('hidden');
+    const mostrarVista = async (vista) => {
+      limpiarError();
       formLogin.classList.toggle('hidden', vista !== 'login');
       formRegistro.classList.toggle('hidden', vista !== 'registro');
       formRecuperar.classList.toggle('hidden', vista !== 'recuperar');
-    }
 
-    function inicializarEstado() {
-      const usuarios = getUsuarios();
-      const sesion = localStorage.getItem(STORAGE_KEYS.SESION_ACTIVA);
-      if (sesion && usuarios.some(u => u.usuario === sesion)) {
-        window.location.href = 'cuerpo.html';
-        return;
+      try {
+        const { usuarios } = await obtenerEstadoBd();
+        if (usuarios.length === 0) {
+          avisoEstado.textContent = 'Base conectada: crea el usuario principal. Luego los demás se crearán con el Código Maestro.';
+          bloqueCodigoMaestro.classList.add('hidden');
+        } else {
+          avisoEstado.textContent = 'Ingresa con tu usuario y contraseña.';
+          bloqueCodigoMaestro.classList.remove('hidden');
+        }
+      } catch (err) {
+        avisoEstado.textContent = 'Configura tu Publishable key para conectar con Supabase.';
+        mostrarError(err.message);
       }
+    };
 
-      if (usuarios.length === 0) {
-        bannerPrimerUso.classList.remove('hidden');
-        bloqueCodigoMaestro.classList.add('hidden');
-        mostrarVista('registro');
-      } else {
-        bannerPrimerUso.classList.add('hidden');
-        bloqueCodigoMaestro.classList.remove('hidden');
-        mostrarVista('login');
-      }
-    }
-
-    document.getElementById('btnIrRegistroExterno').addEventListener('click', () => {
-      const usuarios = getUsuarios();
-      bloqueCodigoMaestro.classList.toggle('hidden', usuarios.length === 0);
-      mostrarVista('registro');
-    });
-
+    document.getElementById('btnIrRegistro').addEventListener('click', () => mostrarVista('registro'));
     document.getElementById('btnIrRecuperar').addEventListener('click', () => mostrarVista('recuperar'));
-    document.getElementById('btnVolverLoginDesdeReg').addEventListener('click', () => mostrarVista('login'));
-    document.getElementById('btnVolverLoginDesdeRec').addEventListener('click', () => mostrarVista('login'));
-
-    formRegistro.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const usuarios = getUsuarios();
-      const esPrimerUsuario = usuarios.length === 0;
-      const codigoIngresado = document.getElementById('regCodigoMaestro').value.trim();
-      const usuario = document.getElementById('regUsuario').value.trim().toLowerCase();
-      const clave = document.getElementById('regClave').value;
-      const palabra = document.getElementById('regPalabra').value.trim().toLowerCase();
-
-      if (!esPrimerUsuario && codigoIngresado !== getCodigoMaestro()) {
-        mostrarAlerta('Código Maestro incorrecto. Solo se permite crear cuentas desde adentro o con el código autorizado.');
-        return;
-      }
-
-      if (usuarios.some(u => u.usuario === usuario)) {
-        mostrarAlerta('Ese nombre de usuario ya existe.');
-        return;
-      }
-
-      if (clave.length < 4) {
-        mostrarAlerta('La contraseña debe tener al menos 4 caracteres.');
-        return;
-      }
-
-      const nuevoUsuario = {
-        usuario,
-        clave,
-        palabra,
-        rol: esPrimerUsuario ? 'principal' : 'operador',
-        creadoEn: new Date().toISOString()
-      };
-
-      usuarios.push(nuevoUsuario);
-      saveUsuarios(usuarios);
-      localStorage.setItem(STORAGE_KEYS.SESION_ACTIVA, usuario);
-      window.location.href = 'cuerpo.html';
+    document.querySelectorAll('[data-volver]').forEach(btn => {
+      btn.addEventListener('click', () => mostrarVista('login'));
     });
 
-    formLogin.addEventListener('submit', (e) => {
+    formLogin.addEventListener('submit', async (e) => {
       e.preventDefault();
+      limpiarError();
       const usuario = document.getElementById('loginUsuario').value.trim().toLowerCase();
       const clave = document.getElementById('loginClave').value;
-      const encontrado = getUsuarios().find(u => u.usuario === usuario && u.clave === clave);
 
-      if (!encontrado) {
-        mostrarAlerta('Usuario o contraseña incorrectos.');
-        return;
+      try {
+        const { usuarios } = await obtenerEstadoBd();
+        const encontrado = usuarios.find(u => u.usuario === usuario && u.clave === clave);
+        if (!encontrado) {
+          mostrarError('Usuario o contraseña incorrectos.');
+          return;
+        }
+        localStorage.setItem(SESION_KEY, encontrado.usuario);
+        window.location.href = 'cuerpo.html';
+      } catch (err) {
+        mostrarError(err.message);
       }
-
-      localStorage.setItem(STORAGE_KEYS.SESION_ACTIVA, encontrado.usuario);
-      window.location.href = 'cuerpo.html';
     });
 
-    formRecuperar.addEventListener('submit', (e) => {
+    formRegistro.addEventListener('submit', async (e) => {
       e.preventDefault();
+      limpiarError();
+      try {
+        const { usuarios, codigoMaestro } = await obtenerEstadoBd();
+        const esPrimero = usuarios.length === 0;
+        const codigoIngresado = document.getElementById('regCodigoMaestro').value.trim();
+
+        if (!esPrimero && codigoIngresado !== codigoMaestro) {
+          mostrarError('Código Maestro inválido.');
+          return;
+        }
+
+        const usuario = document.getElementById('regUsuario').value.trim().toLowerCase();
+        const clave = document.getElementById('regClave').value;
+        const palabra = document.getElementById('regPalabra').value.trim().toLowerCase();
+
+        if (usuarios.some(u => u.usuario === usuario)) {
+          mostrarError('Ese nombre de usuario ya existe.');
+          return;
+        }
+
+        await sbApi('usuarios?on_conflict=usuario', {
+          method: 'POST',
+          body: [{
+            usuario,
+            clave,
+            palabra,
+            rol: esPrimero ? 'admin' : 'operador'
+          }]
+        });
+
+        localStorage.setItem(SESION_KEY, usuario);
+        window.location.href = 'cuerpo.html';
+      } catch (err) {
+        mostrarError(err.message);
+      }
+    });
+
+    formRecuperar.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      limpiarError();
       const usuario = document.getElementById('recUsuario').value.trim().toLowerCase();
       const palabra = document.getElementById('recPalabra').value.trim().toLowerCase();
       const nuevaClave = document.getElementById('recNuevaClave').value;
 
-      const usuarios = getUsuarios();
-      const idx = usuarios.findIndex(u => u.usuario === usuario && u.palabra === palabra);
+      try {
+        const { usuarios } = await obtenerEstadoBd();
+        const idx = usuarios.findIndex(u => u.usuario === usuario && u.palabra === palabra);
+        if (idx === -1) {
+          mostrarError('Usuario o palabra clave incorrectos.');
+          return;
+        }
 
-      if (idx === -1) {
-        mostrarAlerta('No coincide el usuario con la palabra clave.');
-        return;
+        await sbApi('usuarios?on_conflict=usuario', {
+          method: 'POST',
+          body: [{
+            usuario: usuarios[idx].usuario,
+            clave: nuevaClave,
+            palabra: usuarios[idx].palabra,
+            rol: usuarios[idx].rol || 'operador'
+          }]
+        });
+
+        alert('Contraseña actualizada en Supabase. Ya puedes iniciar sesión.');
+        mostrarVista('login');
+      } catch (err) {
+        mostrarError(err.message);
       }
-
-      if (nuevaClave.length < 4) {
-        mostrarAlerta('La nueva contraseña debe tener al menos 4 caracteres.');
-        return;
-      }
-
-      usuarios[idx].clave = nuevaClave;
-      saveUsuarios(usuarios);
-      mostrarAlerta('Contraseña actualizada. Ya puedes iniciar sesión.', 'ok');
-      document.getElementById('loginUsuario').value = usuario;
-      mostrarVista('login');
     });
 
-    inicializarEstado();
+    mostrarVista('login');
   </script>
 </body>
 </html>
